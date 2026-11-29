@@ -72,15 +72,6 @@ try {
   const stagedDocs = join(root, 'src', 'data', `.upstream-stage-${nonce}`);
   const stagedLogo = join(root, 'public', `.pinguer-logo-${nonce}.png`);
   const stagedIndex = join(root, 'public', `.search-index-${nonce}.json`);
-  mkdirSync(stagedDocs, { recursive: true });
-  for (const [path, content] of contents) {
-    const target = join(stagedDocs, path);
-    mkdirSync(resolve(target, '..'), { recursive: true });
-    writeFileSync(target, content);
-  }
-  writeFileSync(join(stagedDocs, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-  writeFileSync(stagedLogo, logo);
-  writeFileSync(stagedIndex, JSON.stringify(searchIndex));
   const replacements = [
     [destination, stagedDocs],
     [join(root, 'public', 'pinguer-logo.png'), stagedLogo],
@@ -88,6 +79,15 @@ try {
   ];
   const completed = [];
   try {
+    mkdirSync(stagedDocs, { recursive: true });
+    for (const [path, content] of contents) {
+      const target = join(stagedDocs, path);
+      mkdirSync(resolve(target, '..'), { recursive: true });
+      writeFileSync(target, content);
+    }
+    writeFileSync(join(stagedDocs, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+    writeFileSync(stagedLogo, logo);
+    writeFileSync(stagedIndex, JSON.stringify(searchIndex));
     for (const [target, staged] of replacements) {
       const backup = `${target}.previous-${nonce}`;
       const existed = existsSync(target);
