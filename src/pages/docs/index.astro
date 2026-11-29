@@ -1,0 +1,19 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { compilerRevision } from '../../lib/content';
+---
+<Docs title="Documentation" description="Start with the current compiler, then explore the draft v0.1 language and its implementation." current="">
+  <h2 id="current-status">Current status <a class="heading-link" href="#current-status">#</a></h2>
+  <p>Pinguer is <strong>0.1.0-dev, pre-alpha</strong>. The source manager, diagnostics, lexer, parser, and syntax tree are implemented. Semantic checking, native compilation, and program execution are not available. The <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/README.md`}>compiler README</a> is the current status source.</p>
+  <h2 id="choose-a-path">Choose a path <a class="heading-link" href="#choose-a-path">#</a></h2>
+  <ul>
+    <li><a href="/docs/getting-started/">Getting Started</a> — build the compiler from source and inspect an official example.</li>
+    <li><a href="/docs/language/">Language Guide</a> — read the v0.1 language rules, with implementation status kept separate.</li>
+    <li><a href="/docs/standard-library/">Standard Library</a> — the specified <code>std.io</code> surface and its current status.</li>
+    <li><a href="/docs/compiler/">Compiler Internals</a> — source management, lexer, parser, diagnostics, and planned backend.</li>
+    <li><a href="/docs/diagnostics/">Diagnostics</a> — error codes and output formats.</li>
+    <li><a href="/specification/">Formal Specification</a> — all synchronized specification documents and ADRs.</li>
+  </ul>
+  <h2 id="status-labels">Status labels <a class="heading-link" href="#status-labels">#</a></h2>
+  <p><strong>Implemented</strong> means present in the current compiler revision. <strong>Specified</strong> means normative target behavior for v0.1, even if the corresponding compiler phase is unfinished. <strong>In Development</strong>, <strong>Planned</strong>, and <strong>Experimental</strong> follow the upstream roadmap and feature matrix.</p>
+</Docs>

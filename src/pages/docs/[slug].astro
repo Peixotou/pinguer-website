@@ -1,0 +1,40 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { renderMarkdown, compilerRevision } from '../../lib/content';
+import { docsNav } from '../../lib/docs-nav';
+import hello from '../../data/upstream/examples/hello.pgr?raw';
+
+export function getStaticPaths() {
+  return docsNav.filter(item => item.slug).map(item => ({ params: { slug: item.slug } }));
+}
+const slug = Astro.params.slug!;
+const pages: Record<string, { title: string; description: string; path: string }> = {
+  language: { title: 'Language Guide', description: 'The draft normative v0.1 language specification, with implementation tracked separately.', path: 'specifications/LANGUAGE_SPECIFICATION.md' },
+  'standard-library': { title: 'Standard Library', description: 'The specified standard library and the current compiler implementation boundary.', path: 'specifications/STANDARD_LIBRARY.md' },
+  compiler: { title: 'Compiler Internals', description: 'Architecture of the Rust compiler, its implemented front end, and planned later phases.', path: 'docs/architecture/COMPILER_ARCHITECTURE.md' },
+  diagnostics: { title: 'Diagnostics', description: 'Compiler diagnostic conventions, formats, and code ranges.', path: 'docs/architecture/DIAGNOSTICS.md' }
+};
+const page = pages[slug];
+const rendered = page && renderMarkdown(page.path);
+---
+{slug === 'getting-started' ? <Docs title="Getting Started" description="Build the current compiler from source and inspect your first Pinguer program." current={slug} sourcePath="README.md" headings={[{ id: 'project-status', text: 'Project Status', level: 2 }, { id: 'installation', text: 'Installation', level: 2 }, { id: 'hello-pinguer', text: 'Hello, Pinguer!', level: 2 }, { id: 'compiler-commands', text: 'Compiler Commands', level: 2 }]}>
+  <h2 id="project-status">Project Status <a class="heading-link" href="#project-status">#</a></h2>
+  <p>Pinguer is <strong>0.1.0-dev, pre-alpha</strong>. The current CLI can print tokens and syntax trees for source files. It cannot check types, compile, or run programs yet. These capabilities are tracked in the <a href="/roadmap/">roadmap</a>.</p>
+  <h2 id="installation">Installation <a class="heading-link" href="#installation">#</a></h2>
+  <p>There are no prebuilt releases. Install stable Rust and a platform C toolchain, clone the <a href="https://github.com/Peixotou/pinguer">compiler repository</a>, then build its workspace:</p>
+  <pre><code>git clone https://github.com/Peixotou/pinguer.git
+cd pinguer
+cargo build --workspace
+cargo test --workspace</code></pre>
+  <p>See the <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/docs/BUILDING.md`}>upstream build guide</a> for platform details.</p>
+  <h2 id="hello-pinguer">Hello, Pinguer! <a class="heading-link" href="#hello-pinguer">#</a></h2>
+  <p>This is the official <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/examples/hello.pgr`}>example source</a>. It illustrates specified syntax; the current compiler cannot execute it.</p>
+  <pre><code>{hello.trim()}</code></pre>
+  <h2 id="compiler-commands">Compiler Commands <a class="heading-link" href="#compiler-commands">#</a></h2>
+  <p>Available in the compiler CLI: <code>help</code>, <code>version</code>, <code>debug tokens &lt;file&gt;</code>, and <code>debug ast &lt;file&gt;</code>. Token and AST output formats are development interfaces and are not stable.</p>
+  <pre><code>cargo run -p pinguer_cli -- debug tokens examples/hello.pgr
+cargo run -p pinguer_cli -- debug ast examples/hello.pgr</code></pre>
+  <p>The browser Playground does not bundle the compiler yet, so its Tokens and AST actions remain unavailable.</p>
+</Docs> : page && rendered ? <Docs title={page.title} description={page.description} current={slug} sourcePath={page.path} headings={rendered.headings}>
+  <div set:html={rendered.html} />
+</Docs> : null}

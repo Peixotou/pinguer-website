@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { compilerRevision, renderMarkdown, sourceText } from '../lib/content';
+const raw = sourceText('ROADMAP.md');
+const phases = [...raw.matchAll(/^### (Phase [^\n]+)\n([\s\S]*?)(?=^### |^## |$(?![\s\S]))/gm)].map(match => ({
+  title: match[1]!,
+  description: match[2]!.match(/^\* (.+)/m)?.[1] || '',
+  complete: /\(complete\)/i.test(match[1]!)
+}));
+const rendered = renderMarkdown('ROADMAP.md');
+---
+<Base title="Roadmap" description="The real, source-linked development roadmap for Pinguer 0.1.0 and beyond.">
+  <header class="page-header"><div class="container"><span class="eyebrow">Development</span><h1>Roadmap</h1><p>Phases are sourced from the compiler repository. Only Phase 01 is explicitly marked complete upstream; later work is shown without invented percentages.</p><p class="revision">Compiler revision <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/ROADMAP.md`}>{compilerRevision.slice(0, 12)}</a></p></div></header>
+  <div class="container" style="padding-top:2rem;padding-bottom:5rem">
+    <ol class="roadmap-list">{phases.map(phase => <li><span class:list={{ 'status-pill': true, muted: !phase.complete }}>{phase.complete ? 'Complete' : 'Not marked complete'}</span><h2>{phase.title}</h2><p>{phase.description}</p></li>)}</ol>
+    <details><summary>Read the full upstream roadmap</summary><div class="prose" set:html={rendered.html} /></details>
+  </div>
+</Base>

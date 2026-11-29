@@ -1,0 +1,88 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { Marked } from 'marked';
+import sanitizeHtml from 'sanitize-html';
+import manifest from '../data/upstream/manifest.json';
+
+const dataRoot = path.resolve(process.cwd(), 'src', 'data', 'upstream');
+export const compilerRevision = manifest.revision;
+export const syncDate = manifest.synchronizedAt;
+export type SourceDoc = { path: string; slug: string; title: string; group: string; href: string };
+
+function slugFor(sourcePath: string): string {
+  const file = sourcePath.split('/').pop()!.replace(/\.(md|ebnf)$/i, '').toLowerCase().replaceAll('_', '-');
+  return sourcePath.startsWith('docs/adr/') ? 'adr-' + file : file;
+}
+
+export const sourceDocs: SourceDoc[] = Object.keys(manifest.files)
+  .filter(p => p.startsWith('specifications/') || p.startsWith('docs/architecture/') || p.startsWith('docs/adr/'))
+  .map(p => ({
+    path: p,
+    slug: slugFor(p),
+    title: titleFor(p),
+    group: p.startsWith('specifications/') ? 'Language specification' : p.startsWith('docs/architecture/') ? 'Compiler internals' : 'Architecture decisions',
+    href: '/specification/' + slugFor(p) + '/'
+  }));
+
+function titleFor(sourcePath: string): string {
+  const raw = readFileSync(path.join(dataRoot, sourcePath), 'utf8');
+  return raw.match(/^#\s+(.+)$/m)?.[1]?.replace(/\*\*/g, '') ||
+    sourcePath.split('/').pop()!.replace(/\.(md|ebnf)$/i, '').replaceAll('_', ' ');
+}
+
+export function sourceText(sourcePath: string): string {
+  if (!Object.hasOwn(manifest.files, sourcePath)) throw new Error('Unknown imported source: ' + sourcePath);
+  return readFileSync(path.join(dataRoot, sourcePath), 'utf8');
+}
+
+function linkedPath(from: string, href: string): string {
+  if (/^(https?:|mailto:|#)/i.test(href)) return href;
+  const [file, anchor] = href.split('#', 2);
+  if (!file) return href;
+  const target = path.posix.normalize(path.posix.join(path.posix.dirname(from), file));
+  if (target === 'ROADMAP.md') return '/roadmap/' + (anchor ? '#' + anchor : '');
+  if (target === 'CHANGELOG.md') return '/changelog/' + (anchor ? '#' + anchor : '');
+  if (target === 'CONTRIBUTING.md' || target === 'LICENSE') return '/contributing/' + (anchor ? '#' + anchor : '');
+  const doc = sourceDocs.find(item => item.path === target);
+  if (doc) return doc.href + (anchor ? '#' + anchor : '');
+  return `https://github.com/Peixotou/pinguer/blob/${compilerRevision}/${target}` + (anchor ? '#' + anchor : '');
+}
+
+export function renderMarkdown(sourcePath: string): { html: string; headings: { id: string; text: string; level: number }[] } {
+  const headings: { id: string; text: string; level: number }[] = [];
+  const used = new Map<string, number>();
+  const marked = new Marked({ gfm: true });
+  const renderer = {
+    heading(this: { parser: { parseInline(tokens: unknown[]): string } }, { tokens, depth }: { tokens: unknown[]; depth: number }): string {
+      const text = this.parser.parseInline(tokens).replace(/<[^>]+>/g, '');
+      const plain = text.replace(/&[^;]+;/g, ' ').trim();
+      const base = plain.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+      const count = used.get(base) || 0;
+      used.set(base, count + 1);
+      const id = base + (count ? '-' + count : '');
+      headings.push({ id, text: plain, level: depth });
+      return `<h${depth} id="${id}">${text}<a class="heading-link" href="#${id}" aria-label="Link to ${plain.replace(/"/g, '&quot;')}">#</a></h${depth}>`;
+    },
+    link(this: { parser: { parseInline(tokens: unknown[]): string } }, { href, title, tokens }: { href: string; title?: string | null; tokens: unknown[] }): string {
+      const label = this.parser.parseInline(tokens);
+      const safeHref = linkedPath(sourcePath, href).replace(/"/g, '&quot;');
+      return `<a href="${safeHref}"${title ? ` title="${title.replace(/"/g, '&quot;')}"` : ''}>${label}</a>`;
+    }
+  };
+  marked.use({ renderer: renderer as never });
+  const raw = sourcePath.endsWith('.ebnf') || sourcePath.endsWith('.pgr')
+    ? ['```text', sourceText(sourcePath), '```'].join('\n')
+    : sourceText(sourcePath);
+  const html = sanitizeHtml(marked.parse(raw) as string, {
+    allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img', 'h1', 'h2', 'del'],
+    allowedAttributes: {
+      ...sanitizeHtml.defaults.allowedAttributes,
+      '*': ['id', 'class'],
+      a: ['href', 'title', 'aria-label'],
+      img: ['src', 'alt', 'width', 'height']
+    },
+    allowedSchemes: ['http', 'https', 'mailto'],
+    allowedSchemesByTag: { img: ['https'] }
+  });
+  return { html, headings };
+}

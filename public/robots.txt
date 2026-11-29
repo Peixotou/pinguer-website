@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pinguer.com.br/sitemap.xml

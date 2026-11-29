@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { compilerRevision, renderMarkdown } from '../lib/content';
+const { html } = renderMarkdown('CHANGELOG.md');
+---
+<Base title="Changelog" description="The upstream Pinguer compiler changelog at the integrated Git revision.">
+  <header class="page-header"><div class="container"><span class="eyebrow">Project</span><h1>Changelog</h1><p>Imported directly from the public compiler repository.</p><p class="revision">Source <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/CHANGELOG.md`}>CHANGELOG.md at {compilerRevision.slice(0, 12)}</a></p></div></header>
+  <div class="container" style="padding-top:2rem;padding-bottom:5rem"><div class="prose" set:html={html} /></div>
+</Base>

@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { compilerRevision, renderMarkdown } from '../lib/content';
+const { html } = renderMarkdown('CONTRIBUTING.md');
+---
+<Base title="Contributing" description="Contribution guidance for the Pinguer compiler, imported from the public repository.">
+  <header class="page-header"><div class="container"><span class="eyebrow">Community</span><h1>Contributing</h1><p>Compiler contribution guidance from the source repository. For website changes, use the separate website repository.</p><p class="revision">Source <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/CONTRIBUTING.md`}>CONTRIBUTING.md at {compilerRevision.slice(0, 12)}</a></p></div></header>
+  <div class="container" style="padding-top:2rem;padding-bottom:5rem"><p><a href="https://github.com/Peixotou/pinguer-website">Website repository</a> · <a href="https://github.com/Peixotou/pinguer/issues">Compiler issues</a> · <a href="https://github.com/Peixotou/pinguer/pulls">Compiler pull requests</a></p><div class="prose" set:html={html} /></div>
+</Base>

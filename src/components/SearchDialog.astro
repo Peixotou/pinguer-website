@@ -1,0 +1,52 @@
+<dialog id="site-search" class="search-dialog" aria-label="Search Pinguer documentation">
+  <div class="search-box">
+    <div class="search-top"><span>Search Pinguer</span><button type="button" class="search-close" aria-label="Close search">Esc</button></div>
+    <input id="global-search-input" type="search" autocomplete="off" placeholder="Search documentation, syntax, diagnostics..." aria-label="Search documentation" />
+    <div id="global-search-results" class="search-results" role="listbox" aria-label="Search results"></div>
+    <p class="search-hint">Use ↑ ↓ to select · Enter to open · Esc to close</p>
+  </div>
+</dialog>
+<script>
+  import { search, type SearchItem } from '../lib/search';
+  const dialog = document.querySelector<HTMLDialogElement>('#site-search');
+  const input = document.querySelector<HTMLInputElement>('#global-search-input');
+  const results = document.querySelector<HTMLDivElement>('#global-search-results');
+  let items: SearchItem[] = [];
+  let active = 0;
+  let corpus: SearchItem[] | null = null;
+  const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
+  const open = async () => {
+    dialog?.showModal();
+    input?.focus();
+    if (!corpus) {
+      const response = await fetch('/search-index.json');
+      if (!response.ok) throw new Error('Search index unavailable');
+      corpus = await response.json() as SearchItem[];
+    }
+    update();
+  };
+  const update = () => {
+    if (!results || !input) return;
+    items = search(corpus || [], input.value).slice(0, 12);
+    active = 0;
+    results.innerHTML = items.length ? items.map((item, i) => `<a role="option" aria-selected="${i === active}" href="${escapeHtml(item.href)}"><span class="result-title">${escapeHtml(item.title)}</span><span class="result-category">${escapeHtml(item.category)}</span></a>`).join('') : '<p class="no-results">No matching official documentation found.</p>';
+  };
+  document.querySelector('.search-trigger')?.addEventListener('click', () => void open());
+  document.querySelector('.search-close')?.addEventListener('click', () => dialog?.close());
+  input?.addEventListener('input', update);
+  input?.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      active = (active + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % (items.length || 1);
+      results?.querySelectorAll('a').forEach((link, i) => link.setAttribute('aria-selected', String(i === active)));
+    }
+    const selected = items[active];
+    if (event.key === 'Enter' && selected) location.href = selected.href;
+  });
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      dialog?.open ? dialog.close() : void open();
+    }
+  });
+</script>

@@ -1,0 +1,104 @@
+---
+import '../styles/global.css';
+import SearchDialog from '../components/SearchDialog.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  compact?: boolean;
+}
+const { title, description, noindex: pageNoindex = false, compact = false } = Astro.props;
+const noindex = pageNoindex || Boolean(process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main');
+const canonical = new URL(Astro.url.pathname, 'https://pinguer.com.br');
+const fullTitle = title === 'Pinguer' ? 'Pinguer — Programming Language' : `${title} — Pinguer`;
+const nav = [
+  { href: '/docs/', label: 'Docs' },
+  { href: '/playground/', label: 'Playground' },
+  { href: '/specification/', label: 'Specification' },
+  { href: '/roadmap/', label: 'Roadmap' }
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content="https://pinguer.com.br/pinguer-logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <script is:inline>
+      try {
+        const choice = localStorage.getItem('pinguer-theme');
+        document.documentElement.dataset.theme = choice || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch { document.documentElement.dataset.theme = 'light'; }
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareSourceCode',
+      name: 'Pinguer',
+      description: 'A statically typed, general-purpose programming language in development.',
+      codeRepository: 'https://github.com/Peixotou/pinguer',
+      programmingLanguage: 'Rust',
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      url: 'https://pinguer.com.br'
+    })} />
+  </head>
+  <body class:list={{ compact }}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Pinguer home"><img src="/pinguer-logo.png" alt="" width="34" height="34" /><span>Pinguer</span></a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+          {nav.map(item => <a href={item.href} aria-current={Astro.url.pathname.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>)}
+        </nav>
+        <div class="header-actions">
+          <button class="icon-button search-trigger" type="button" aria-label="Search documentation" title="Search (Ctrl+K)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+          </button>
+          <a class="icon-button" href="https://github.com/Peixotou/pinguer" target="_blank" rel="noopener noreferrer" aria-label="Pinguer on GitHub" title="GitHub">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="github-icon"><path d="M12 .9a11.1 11.1 0 0 0-3.5 21.6c.56.1.76-.24.76-.53v-2.07c-3.1.68-3.75-1.32-3.75-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1 .17 1.7.68 2.08 1.3.8-.8.3-1.52.14-1.88-2.48-.28-5.1-1.24-5.1-5.5 0-1.22.44-2.22 1.16-3-.11-.29-.5-1.42.1-2.95 0 0 .95-.3 3.05 1.14a10.5 10.5 0 0 1 5.56 0C18.5 5.8 19.45 6.1 19.45 6.1c.6 1.53.21 2.66.1 2.95.73.78 1.16 1.78 1.16 3 0 4.27-2.62 5.22-5.12 5.5.43.37.8 1.08.8 2.18v3.23c0 .3.2.64.77.53A11.1 11.1 0 0 0 12 .9Z"/></svg>
+          </a>
+          <button class="icon-button theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.1A9 9 0 0 1 10.9 3.1 9 9 0 1 0 20.9 13.1Z"/></svg>
+          </button>
+          <details class="mobile-nav">
+            <summary aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+            <nav aria-label="Mobile navigation">{nav.map(item => <a href={item.href}>{item.label}</a>)}</nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <SearchDialog />
+    <main id="main"><slot /></main>
+    {!compact && <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Pinguer · 0.1.0-dev</span>
+        <nav aria-label="Footer navigation">
+          <a href="/changelog/">Changelog</a>
+          <a href="/contributing/">Contributing</a>
+          <a href="https://github.com/Peixotou/pinguer/issues">Issues</a>
+          <a href="https://github.com/Peixotou/pinguer/pulls">Pull requests</a>
+          <a href="https://github.com/Peixotou/pinguer/releases">Releases</a>
+          <a href="https://github.com/Peixotou/pinguer/blob/main/LICENSE">License</a>
+        </nav>
+      </div>
+    </footer>}
+    <script>
+      document.querySelector<HTMLButtonElement>('.theme-toggle')?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('pinguer-theme', next); } catch {}
+      });
+    </script>
+  </body>
+</html>

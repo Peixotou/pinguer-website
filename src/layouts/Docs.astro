@@ -1,0 +1,62 @@
+---
+import Base from './Base.astro';
+import { docsNav, docHref } from '../lib/docs-nav';
+import { compilerRevision, syncDate } from '../lib/content';
+
+interface Props {
+  title: string;
+  description: string;
+  current: string;
+  sourcePath?: string;
+  headings?: { id: string; text: string; level: number }[];
+}
+const { title, description, current, sourcePath, headings = [] } = Astro.props;
+const currentIndex = docsNav.findIndex(item => item.slug === current);
+const previous = currentIndex > 0 ? docsNav[currentIndex - 1] : null;
+const next = currentIndex >= 0 && currentIndex < docsNav.length - 1 ? docsNav[currentIndex + 1] : null;
+---
+<Base title={title} description={description}>
+  <div class="docs-layout">
+    <aside class="docs-sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-links">
+        {['Start here', 'Language', 'Compiler'].map(group => <div class="sidebar-group">
+          <h2>{group}</h2>
+          {docsNav.filter(item => item.group === group).map(item => <a href={docHref(item.slug)} aria-current={item.slug === current ? 'page' : undefined}>{item.title}</a>)}
+        </div>)}
+        <div class="sidebar-group"><h2>Reference</h2><a href="/specification/">Formal specification</a><a href="/roadmap/">Roadmap</a><a href="/changelog/">Changelog</a></div>
+      </div>
+    </aside>
+    <article class="docs-main">
+      <div class="breadcrumbs"><a href="/">Home</a><span>/</span><a href="/docs/">Docs</a>{current && <><span>/</span><span>{title}</span></>}</div>
+      <h1>{title}</h1>
+      <p class="docs-lead">{description}</p>
+      {sourcePath && <div class="source-note"><p><strong>Source of truth:</strong> <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/${sourcePath}`} target="_blank" rel="noopener noreferrer">{sourcePath}</a></p><p>Compiler revision <code>{compilerRevision.slice(0, 12)}</code> · synced {syncDate.slice(0, 10)}. Specification describes target behavior; implementation status is tracked separately.</p>{current === 'language' && <p>The source specification still says only lexical analysis is implemented. That sentence predates the current parser; use the <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/README.md`}>README</a> and <a href="/specification/feature-matrix/">feature matrix</a> for current status.</p>}</div>}
+      <div class="prose"><slot /></div>
+      <nav class="docs-pager" aria-label="Documentation pages">
+        {previous ? <a href={docHref(previous.slug)}>← {previous.title}</a> : <span />}
+        {next && <a href={docHref(next.slug)}>{next.title} →</a>}
+      </nav>
+    </article>
+    <aside class="toc" aria-label="On this page">
+      <h2>On this page</h2>
+      {headings.filter(h => h.level >= 2 && h.level <= 3).slice(0, 40).map(h => <a class:list={{ 'level-3': h.level === 3 }} href={`#${h.id}`}>{h.text}</a>)}
+    </aside>
+  </div>
+  <script>
+    document.querySelectorAll<HTMLElement>('.prose pre').forEach(pre => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-code';
+      button.textContent = 'Copy';
+      button.setAttribute('aria-label', 'Copy code');
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pre.querySelector('code')?.textContent || '');
+          button.textContent = 'Copied';
+          setTimeout(() => button.textContent = 'Copy', 1400);
+        } catch { button.textContent = 'Unavailable'; }
+      });
+      pre.append(button);
+    });
+  </script>
+</Base>

@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { sourceDocs, compilerRevision, syncDate } from '../../lib/content';
+const groups = ['Language specification', 'Compiler internals', 'Architecture decisions'];
+---
+<Base title="Specification" description="Browse the formal Pinguer specification, grammar, compiler architecture, and public architecture decisions at a pinned revision.">
+  <header class="page-header"><div class="container"><span class="eyebrow">Formal reference</span><h1>Specification</h1><p>The upstream documents are shown at a specific compiler revision. Normative rules describe the v0.1 target; the current compiler implements a subset.</p><p class="revision">Source <a href={`https://github.com/Peixotou/pinguer/tree/${compilerRevision}`}>{compilerRevision}</a> · synced {syncDate.slice(0, 10)}</p></div></header>
+  <div class="container" style="padding-top:1.5rem;padding-bottom:5rem">
+    {groups.map(group => <section class="doc-group" aria-label={group}>
+      <h2>{group}</h2>
+      <ul class="list-plain link-list">
+        {sourceDocs.filter(doc => doc.group === group).map(doc => <li><a href={doc.href}><span>{doc.title}</span><small>{doc.path}</small></a></li>)}
+      </ul>
+    </section>)}
+  </div>
+</Base>

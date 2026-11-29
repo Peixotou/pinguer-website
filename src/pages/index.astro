@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { compilerRevision } from '../lib/content';
+import hello from '../data/upstream/examples/hello.pgr?raw';
+---
+<Base title="Pinguer" description="Pinguer is a modern, statically typed, general-purpose programming language in development.">
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Pinguer</h1>
+      <span class="hero-subtitle">Programming Language</span>
+      <p class="hero-description">A modern, statically typed, general-purpose programming language.</p>
+      <div class="hero-actions">
+        <a class="button button-secondary" href="https://github.com/Peixotou/pinguer" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="button button-primary" href="/playground/">Open Playground</a>
+      </div>
+    </div>
+    <svg class="mountains" viewBox="0 0 1440 290" preserveAspectRatio="none" aria-hidden="true">
+      <path class="back" d="M0 192 86 119 181 22 286 148 372 186 454 238 612 259 0 290Z M873 259 975 193 1083 106 1211 72 1339 180 1440 237v53H873Z"/>
+      <path class="facet-light" d="m0 192 181-170-60 132-46 13-75 52Zm181-170 105 126-91-74-74 80Zm927 176 103-126-46 119-74 25Zm103-126 128 108-97-45-77 56 46-119Z"/>
+      <path class="facet-mid" d="m0 219 75-52 61 22 59-115 91 74-38 63-116 12-132 21Zm195-145 177 112-86-38-91-74Zm780 119 108-87 59 41-80 57-87 15Zm236-121 128 108-93-27-60 56-44-62Z"/>
+      <path class="facet-deep" d="m75 167 46-13 60-132-12 117-93 53Zm120-93 91 74-38 63-53-137Zm888 32 25 92-71 23 46-115Zm128-34-25 137 60-56 93 27-128-108Z"/>
+      <path class="snow-cap" d="m0 192 181-170-60 132-46 13 39-46-74 73Zm181-170 105 126-91-74-48 50 28-61Zm902 84 128-34-46 119-30-48-17 24Zm128-34 128 108-74-40-20 25-49-34Z"/>
+      <path class="front" d="M0 230 128 203 225 214 312 203 430 245 535 253 701 257 865 254 1025 240 1142 220 1280 207 1440 228v62H0Z"/>
+      <path class="water" d="M0 258c152-6 261 9 378 6 120-3 204-12 335-8 116 4 203 3 346-8 151-12 236-10 381-3v45H0Z"/>
+      <path class="water-line" d="M0 262c133-1 240 7 355 7m90-3c76-5 122-7 200-5m310-8c100-3 181-15 285-12m62-1c47-1 97 1 138 5M0 278c200 2 306 8 437 2m191-9c196 9 349 4 495-8m135 1c88-2 141 3 182 7"/>
+    </svg>
+  </section>
+  <section class="container home-detail" aria-labelledby="source-example">
+    <div>
+      <span class="eyebrow">The language, as specified</span>
+      <h2 id="source-example">A small starting point.</h2>
+      <p>Pinguer's v0.1 specification defines explicit imports, functions, and a compact syntax. The compiler currently provides lexer and parser tooling; code generation and execution are still in development.</p>
+      <a href="/docs/getting-started/">Explore the documentation</a>
+      <p class="status-note">0.1.0-dev · Pre-alpha · <a href={`https://github.com/Peixotou/pinguer/tree/${compilerRevision}`}>Source revision {compilerRevision.slice(0, 7)}</a></p>
+    </div>
+    <div class="code-window"><div class="code-window-head"><span>examples/hello.pgr</span><span>Official example</span></div><pre><code>{hello.trim()}</code></pre></div>
+  </section>
+</Base>
