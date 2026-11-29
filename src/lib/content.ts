@@ -3,6 +3,7 @@ import path from 'node:path';
 import { Marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 import manifest from '../data/upstream/manifest.json';
+import { highlightPinguer } from './highlight';
 
 const dataRoot = path.resolve(process.cwd(), 'src', 'data', 'upstream');
 export const compilerRevision = manifest.revision;
@@ -67,6 +68,12 @@ export function renderMarkdown(sourcePath: string): { html: string; headings: { 
       const label = this.parser.parseInline(tokens);
       const safeHref = linkedPath(sourcePath, href).replace(/"/g, '&quot;');
       return `<a href="${safeHref}"${title ? ` title="${title.replace(/"/g, '&quot;')}"` : ''}>${label}</a>`;
+    },
+    code({ text, lang }: { text: string; lang?: string }): string {
+      const escape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
+      const language = lang?.toLowerCase().split(/\s+/)[0] || '';
+      const code = language === 'pinguer' || language === 'pgr' ? highlightPinguer(text) : escape(text);
+      return `<pre><code class="language-${escape(language)}">${code}</code></pre>`;
     }
   };
   marked.use({ renderer: renderer as never });

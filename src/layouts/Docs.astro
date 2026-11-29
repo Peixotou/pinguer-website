@@ -23,7 +23,7 @@ const next = currentIndex >= 0 && currentIndex < docsNav.length - 1 ? docsNav[cu
           <h2>{group}</h2>
           {docsNav.filter(item => item.group === group).map(item => <a href={docHref(item.slug)} aria-current={item.slug === current ? 'page' : undefined}>{item.title}</a>)}
         </div>)}
-        <div class="sidebar-group"><h2>Reference</h2><a href="/specification/">Formal specification</a><a href="/roadmap/">Roadmap</a><a href="/changelog/">Changelog</a></div>
+        <div class="sidebar-group"><h2>Reference</h2><a href="/docs/examples/" aria-current={current === 'examples' ? 'page' : undefined}>Official examples</a><a href="/specification/">Formal specification</a><a href="/roadmap/">Roadmap</a><a href="/changelog/">Changelog</a></div>
       </div>
     </aside>
     <article class="docs-main">
