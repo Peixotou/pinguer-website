@@ -1,7 +1,7 @@
 <dialog id="site-search" class="search-dialog" aria-label="Search Pinguer documentation">
   <div class="search-box">
     <div class="search-top"><span>Search Pinguer</span><button type="button" class="search-close" aria-label="Close search">Esc</button></div>
-    <input id="global-search-input" type="search" autocomplete="off" placeholder="Search documentation, syntax, diagnostics..." aria-label="Search documentation" />
+    <input id="global-search-input" type="search" autocomplete="off" placeholder="Search documentation, syntax, diagnostics..." aria-label="Search documentation" aria-controls="global-search-results" />
     <div id="global-search-results" class="search-results" role="listbox" aria-label="Search results"></div>
     <p class="search-hint">Use ↑ ↓ to select · Enter to open · Esc to close</p>
   </div>
@@ -19,9 +19,14 @@
     dialog?.showModal();
     input?.focus();
     if (!corpus) {
-      const response = await fetch('/search-index.json');
-      if (!response.ok) throw new Error('Search index unavailable');
-      corpus = await response.json() as SearchItem[];
+      try {
+        const response = await fetch('/search-index.json');
+        if (!response.ok) throw new Error('Search index unavailable');
+        corpus = await response.json() as SearchItem[];
+      } catch {
+        if (results) results.innerHTML = '<p class="no-results">Search is unavailable. Please use the documentation navigation.</p>';
+        return;
+      }
     }
     update();
   };
@@ -29,7 +34,14 @@
     if (!results || !input) return;
     items = search(corpus || [], input.value).slice(0, 12);
     active = 0;
-    results.innerHTML = items.length ? items.map((item, i) => `<a role="option" aria-selected="${i === active}" href="${escapeHtml(item.href)}"><span class="result-title">${escapeHtml(item.title)}</span><span class="result-category">${escapeHtml(item.category)}</span></a>`).join('') : '<p class="no-results">No matching official documentation found.</p>';
+    const highlight = (value: string, query: string) => {
+      const index = value.toLowerCase().indexOf(query.toLowerCase());
+      if (!query || index < 0) return escapeHtml(value);
+      return escapeHtml(value.slice(0, index)) + '<mark>' + escapeHtml(value.slice(index, index + query.length)) + '</mark>' + escapeHtml(value.slice(index + query.length));
+    };
+    results.innerHTML = items.length ? items.map((item, i) => `<a id="site-search-result-${i}" role="option" aria-selected="${i === active}" href="${escapeHtml(item.href)}"><span class="result-title">${highlight(item.title, input.value.trim())}</span><span class="result-category">${escapeHtml(item.category)}</span></a>`).join('') : '<p class="no-results">No matching official documentation found.</p>';
+    if (items.length) input.setAttribute('aria-activedescendant', 'site-search-result-0');
+    else input.removeAttribute('aria-activedescendant');
   };
   document.querySelector('.search-trigger')?.addEventListener('click', () => void open());
   document.querySelector('.search-close')?.addEventListener('click', () => dialog?.close());
@@ -39,6 +51,7 @@
       event.preventDefault();
       active = (active + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % (items.length || 1);
       results?.querySelectorAll('a').forEach((link, i) => link.setAttribute('aria-selected', String(i === active)));
+      if (items.length) input.setAttribute('aria-activedescendant', `site-search-result-${active}`);
     }
     const selected = items[active];
     if (event.key === 'Enter' && selected) location.href = selected.href;
@@ -46,7 +59,8 @@
   document.addEventListener('keydown', event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      dialog?.open ? dialog.close() : void open();
+      if (dialog?.open) dialog.close();
+      else void open();
     }
   });
 </script>
