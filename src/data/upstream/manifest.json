@@ -1,7 +1,8 @@
 {
   "repository": "https://github.com/Peixotou/pinguer.git",
   "revision": "da41c6db98d6cdd0bcd9404a5c7894c9fc8786e3",
-  "synchronizedAt": "2026-11-29T07:54:45.463Z",
+  "compilerVersion": "0.1.0-dev",
+  "synchronizedAt": "2026-11-29T08:14:44.308Z",
   "files": {
     "CHANGELOG.md": "5ca914c2a81afd076521a074a43a013b432e8f493fbe0e9c11cb2ad9c549f0da",
     "CONTRIBUTING.md": "2c5c9348327a7940c0e4bf8107db48421fe2e0d048c39474ae99d011c7b6830a",
