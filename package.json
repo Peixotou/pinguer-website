@@ -1,0 +1,41 @@
+{
+  "name": "pinguer-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "docs:sync": "node scripts/sync-docs.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.9",
+    "@monaco-editor/react": "4.7.0",
+    "astro": "7.4.13",
+    "lucide-react": "1.84.0",
+    "marked": "18.3.0",
+    "monaco-editor": "0.58.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanitize-html": "2.18.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.6",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@types/sanitize-html": "2.16.0",
+    "eslint": "9.39.1",
+    "eslint-plugin-astro": "1.5.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.48.0",
+    "vitest": "5.1.2"
+  }
+}
