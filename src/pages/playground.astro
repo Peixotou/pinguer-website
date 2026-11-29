@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Playground from '../components/Playground';
+import hello from '../data/upstream/examples/hello.pgr?raw';
+import fibonacci from '../data/upstream/examples/fibonacci.pgr?raw';
+import { compilerRevision } from '../lib/content';
+---
+<Base title="Playground" description="Write Pinguer code in a browser editor and explore the official documentation. Compiler actions are unavailable until a browser integration exists." compact noindex>
+  <div class="playground-shell">
+    <div class="playground-head"><h1>Playground <span class="revision">/ main.pgr</span></h1><span class="revision">Compiler source {compilerRevision.slice(0, 12)} · Browser compilation unavailable</span></div>
+    <div class="playground-app"><Playground client:load hello={hello} fibonacci={fibonacci} revision={compilerRevision} /></div>
+  </div>
+</Base>
