@@ -37,8 +37,8 @@ export function registerPinguer(monaco: typeof Monaco): void {
     provideCompletionItems(model, position) {
       const range = model.getWordUntilPosition(position);
       const replacement = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: range.startColumn, endColumn: range.endColumn };
-      const keywords = pinguerKeywords.map(label => ({ label, kind: monaco.languages.CompletionItemKind.Keyword, insertText: label, range: replacement, detail: 'v0.1 syntax · lexed and parsed; type checking pending' }));
-      const types = pinguerTypes.map(label => ({ label, kind: monaco.languages.CompletionItemKind.TypeParameter, insertText: label, range: replacement, detail: 'v0.1 specified type · semantic analysis pending' }));
+      const keywords = pinguerKeywords.map(label => ({ label, kind: monaco.languages.CompletionItemKind.Keyword, insertText: label, range: replacement, detail: 'v0.1 keyword · checked and compiled by the compiler' }));
+      const types = pinguerTypes.map(label => ({ label, kind: monaco.languages.CompletionItemKind.TypeParameter, insertText: label, range: replacement, detail: 'v0.1 type · checked and compiled by the compiler' }));
       return { suggestions: [...keywords, ...types] };
     }
   });
@@ -48,7 +48,7 @@ export function registerPinguer(monaco: typeof Monaco): void {
       if (!word) return null;
       if (!pinguerKeywords.includes(word) && !pinguerTypes.includes(word)) return null;
       const kind = pinguerKeywords.includes(word) ? 'keyword' : 'specified primitive type';
-      return { contents: [{ value: `**${word}** · Pinguer ${kind}\n\nSee the documentation panel for official source links. Semantic checking is not integrated in the browser.` }] };
+      return { contents: [{ value: `**${word}** · Pinguer ${kind}\n\nSee the documentation panel for official source links. The compiler checks and compiles it; the compiler does not run in the browser.` }] };
     }
   });
 }
