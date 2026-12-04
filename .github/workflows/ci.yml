@@ -26,3 +26,33 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+
+  compiler-output:
+    name: Recorded compiler output
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read the synchronized compiler revision
+        id: revision
+        run: echo "sha=$(node -p "require('./src/data/upstream/manifest.json').revision")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: Peixotou/pinguer
+          ref: ${{ steps.revision.outputs.sha }}
+          path: compiler
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Build the compiler and its runtime library
+        working-directory: compiler
+        run: cargo build --workspace --release --locked
+      - name: Verify the recording against the compiler
+        env:
+          PINGUER_BIN: compiler/target/release/pinguer
+          PINGUER_SOURCE_DIR: compiler
+          PINGUER_CLANG: clang
+        run: node scripts/record-examples.mjs --check
