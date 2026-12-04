@@ -1,0 +1,30 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { renderMarkdown } from '../../lib/content';
+
+const reference = renderMarkdown('docs/architecture/CLI.md', { headingOffset: 1, idPrefix: 'cli-' });
+const commands = [
+  { usage: 'pinguer check <file>', does: 'Reports the lexical, syntax and semantic errors of a file without generating code; prints nothing when there are none.' },
+  { usage: 'pinguer build <file> [-o <path>] [--clang <path>]', does: 'Compiles a program free of errors into a native executable for the platform the compiler runs on.' },
+  { usage: 'pinguer run <file> [--clang <path>]', does: 'Builds a program into a temporary directory, runs it, and exits with its status.' },
+  { usage: 'pinguer debug tokens <file>', does: 'Prints the token stream, one token per line.' },
+  { usage: 'pinguer debug ast <file>', does: 'Prints the syntax tree, one node per line.' },
+  { usage: 'pinguer debug pir <file>', does: 'Prints the PIR, the typed intermediate representation, of a program free of errors.' },
+  { usage: 'pinguer debug llvm <file>', does: 'Prints the LLVM IR module generated for the platform the compiler runs on.' }
+];
+const headings = [
+  { id: 'commands', text: 'Commands', level: 2 },
+  { id: 'see-each-stage', text: 'See each stage', level: 2 },
+  ...reference.headings.filter(heading => heading.level <= 3)
+];
+---
+<Docs title="CLI Reference" description="The commands of the pinguer compiler, their options, their output and their exit statuses." current="cli" sourcePath="docs/architecture/CLI.md" headings={headings}>
+  <h2 id="commands">Commands <a class="heading-link" href="#commands">#</a></h2>
+  <p>Every command takes <code>--diagnostic-format human|json</code>. The <code>debug</code> commands are for compiler development; their output formats are not stable.</p>
+  <dl class="command-list">
+    {commands.map(command => <div><dt><code>{command.usage}</code></dt><dd>{command.does}</dd></div>)}
+  </dl>
+  <h2 id="see-each-stage">See each stage <a class="heading-link" href="#see-each-stage">#</a></h2>
+  <p>The <a href="/explorer/">Compiler Explorer</a> shows the output of each of these commands for the official examples, recorded with the compiler at the synchronized revision. Build errors and their codes are listed in the <a href="/docs/diagnostic-codes/">diagnostic code reference</a>.</p>
+  <div class="imported-doc" set:html={reference.html} />
+</Docs>
