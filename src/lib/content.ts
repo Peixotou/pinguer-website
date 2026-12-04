@@ -50,15 +50,22 @@ function linkedPath(from: string, href: string): string {
   return `https://github.com/Peixotou/pinguer/blob/${compilerRevision}/${target}` + (anchor ? '#' + anchor : '');
 }
 
-export function renderMarkdown(sourcePath: string): { html: string; headings: { id: string; text: string; level: number }[] } {
+/**
+ * Renders an imported document. When it is embedded in a page that has
+ * its own headings, `headingOffset` lowers its heading levels and
+ * `idPrefix` keeps its heading IDs distinct from the page's.
+ */
+export function renderMarkdown(sourcePath: string, options: { headingOffset?: number; idPrefix?: string } = {}): { html: string; headings: { id: string; text: string; level: number }[] } {
+  const { headingOffset = 0, idPrefix = '' } = options;
   const headings: { id: string; text: string; level: number }[] = [];
   const used = new Map<string, number>();
   const marked = new Marked({ gfm: true });
   const renderer = {
-    heading(this: { parser: { parseInline(tokens: unknown[]): string } }, { tokens, depth }: { tokens: unknown[]; depth: number }): string {
+    heading(this: { parser: { parseInline(tokens: unknown[]): string } }, { tokens, depth: sourceDepth }: { tokens: unknown[]; depth: number }): string {
+      const depth = Math.min(6, sourceDepth + headingOffset);
       const text = this.parser.parseInline(tokens).replace(/<[^>]+>/g, '');
       const plain = text.replace(/&[^;]+;/g, ' ').trim();
-      const base = plain.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+      const base = idPrefix + plain.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
       const count = used.get(base) || 0;
       used.set(base, count + 1);
       const id = base + (count ? '-' + count : '');
