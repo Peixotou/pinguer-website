@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:links": "node scripts/check-links.mjs",
     "docs:sync": "node scripts/sync-docs.mjs",
     "examples:record": "node scripts/record-examples.mjs",
     "examples:check": "node scripts/record-examples.mjs --check"
