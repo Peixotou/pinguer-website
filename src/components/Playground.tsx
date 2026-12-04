@@ -7,33 +7,11 @@ import { actionDescriptions, compilerActions, unavailableReason } from '../lib/c
 import { runTerminalCommand, type TerminalEntry } from '../lib/terminal';
 import { encodeSnippet, snippetFromHash } from '../lib/share';
 import { search, type SearchItem } from '../lib/search';
+import { topicFor, topicHref, topics, type Topic } from '../lib/ping';
 
 const MonacoEditor = lazy(() => import('@monaco-editor/react'));
 const STORAGE_KEY = 'pinguer-playground-code';
 const FONT_KEY = 'pinguer-playground-font';
-type Topic = { title: string; summary: string; code?: string; path: string; status: string; related: string[] };
-const topics: Record<string, Topic> = {
-  let: { title: 'let', summary: 'Declares an immutable local binding. Once initialized, it cannot be reassigned.', code: 'let playerName = "Alex"\nlet score: int = 100', path: 'specifications/LANGUAGE_SPECIFICATION.md', status: 'Specified for v0.1; lexed and parsed. Semantic checking is pending.', related: ['var', 'const', 'type inference'] },
-  var: { title: 'var', summary: 'Declares a mutable local binding.', code: 'var count: int = 0\ncount = count + 1', path: 'specifications/LANGUAGE_SPECIFICATION.md', status: 'Specified for v0.1; lexed and parsed. Semantic checking is pending.', related: ['let', 'const', 'mutability'] },
-  const: { title: 'const', summary: 'Declares a compile-time constant. Top-level constants are permitted.', path: 'specifications/LANGUAGE_SPECIFICATION.md', status: 'Specified for v0.1; lexed and parsed. Constant evaluation is pending.', related: ['let', 'var'] },
-  func: { title: 'func', summary: 'Declares a function. The v0.1 entry point is func main() with no parameters or return value.', code: 'func main() {\n    io.println("Hello, Pinguer!")\n}', path: 'specifications/LANGUAGE_SPECIFICATION.md', status: 'Specified for v0.1; lexed and parsed. Execution is pending.', related: ['return', 'parameters'] },
-  import: { title: 'import', summary: 'Imports a module. The v0.1 specification includes import std.io.', code: 'import std.io', path: 'specifications/MODULE_SYSTEM.md', status: 'Specified for v0.1; lexed and parsed. Module resolution is pending.', related: ['std.io', 'func'] },
-  'std.io': { title: 'std.io', summary: 'The specified v0.1 I/O module defines io.print and io.println.', code: 'import std.io\nio.println("Hello, Pinguer!")', path: 'specifications/STANDARD_LIBRARY.md', status: 'Specified for v0.1; runtime support is pending.', related: ['import', 'func'] },
-  int: { title: 'int', summary: 'The specified default signed integer type. Pinguer has no implicit numeric conversions.', path: 'specifications/TYPE_SYSTEM.md', status: 'Specified for v0.1; type checking is pending.', related: ['u8', 'overflow', 'type inference'] },
-  u8: { title: 'u8', summary: 'An unsigned 8-bit integer type with values from 0 through 255.', path: 'specifications/TYPE_SYSTEM.md', status: 'Specified for v0.1; range checking is pending.', related: ['int', 'overflow'] },
-  string: { title: 'string', summary: 'The specified UTF-8 string type.', path: 'specifications/TYPE_SYSTEM.md', status: 'Specified for v0.1; type checking is pending.', related: ['char', 'std.io'] },
-  bool: { title: 'bool', summary: 'The Boolean type with true and false literals. Conditions require bool; there is no truthiness.', path: 'specifications/TYPE_SYSTEM.md', status: 'Specified for v0.1; type checking is pending.', related: ['if', 'while'] },
-  if: { title: 'if', summary: 'A conditional statement. Its condition must have type bool in the v0.1 specification.', path: 'specifications/LANGUAGE_SPECIFICATION.md', status: 'Specified for v0.1; lexed and parsed. Type checking is pending.', related: ['else', 'bool'] },
-  while: { title: 'while', summary: 'A loop with a bool condition in the v0.1 specification.', path: 'specifications/LANGUAGE_SPECIFICATION.md', status: 'Specified for v0.1; lexed and parsed. Type checking is pending.', related: ['break', 'continue'] },
-  overflow: { title: 'overflow', summary: 'The v0.1 specification requires checked integer arithmetic that traps on overflow.', path: 'specifications/OPERATORS.md', status: 'Specified for v0.1; code generation and runtime traps are pending.', related: ['int', 'u8', 'explicit conversions'] },
-  'type inference': { title: 'type inference', summary: 'The v0.1 specification uses local type inference for initialized bindings.', path: 'specifications/TYPE_SYSTEM.md', status: 'Specified for v0.1; semantic analysis is pending.', related: ['let', 'var', 'int'] },
-  diagnostics: { title: 'diagnostics', summary: 'The compiler emits human-readable and JSON Lines diagnostics with stable codes.', path: 'docs/architecture/DIAGNOSTICS.md', status: 'Implemented for source, lexical, and parser errors.', related: ['lexer', 'parser'] },
-  lexer: { title: 'lexer', summary: 'The implemented front-end stage turns source text into tokens and reports lexical errors.', path: 'docs/architecture/COMPILER_ARCHITECTURE.md', status: 'Implemented in the integrated compiler revision.', related: ['tokens', 'parser', 'diagnostics'] },
-  parser: { title: 'parser', summary: 'The implemented front-end stage builds a syntax tree from Pinguer tokens.', path: 'docs/architecture/COMPILER_ARCHITECTURE.md', status: 'Implemented in the integrated compiler revision.', related: ['lexer', 'AST', 'diagnostics'] },
-  ast: { title: 'AST', summary: 'The abstract syntax tree contains node IDs and source spans. The local CLI exposes debug ast output.', path: 'docs/architecture/CLI.md', status: 'Implemented in the upstream CLI; browser integration is pending.', related: ['parser', 'diagnostics'] },
-  '+': { title: '+', summary: 'The addition operator is defined in the v0.1 operator specification. Integer arithmetic is checked for overflow.', path: 'specifications/OPERATORS.md', status: 'Lexed and parsed; semantic checking and runtime arithmetic are pending.', related: ['overflow', 'int'] }
-};
-const pathToHref = (path: string) => '/specification/' + (path.startsWith('docs/adr/') ? 'adr-' : '') + path.split('/').pop()!.replace(/\.(md|ebnf)$/i, '').toLowerCase().replaceAll('_', '-') + '/';
 
 interface Props { hello: string; fibonacci: string; revision: string }
 export default function Playground({ hello, fibonacci, revision }: Props) {
@@ -104,7 +82,7 @@ export default function Playground({ hello, fibonacci, revision }: Props) {
   const showTopic = (query: string) => {
     const term = query.trim().toLowerCase();
     setWikiQuery(query);
-    setSelectedTopic(topics[term] || null);
+    setSelectedTopic(topicFor(term));
     setWikiOpen(true);
     if (window.matchMedia('(max-width: 760px)').matches) setMobileTab('docs');
   };
@@ -224,11 +202,11 @@ export default function Playground({ hello, fibonacci, revision }: Props) {
       {wikiOpen && <><div className="splitter vertical" role="separator" tabIndex={0} aria-label="Resize documentation" aria-orientation="vertical" onPointerDown={event => resize('vertical', event)} onKeyDown={event => resizeKey('vertical', event)} />
       <aside className={`wiki-panel ${mobileTab !== 'docs' ? 'mobile-hidden' : ''}`} style={{ width: `${wikiWidth}%` }} aria-label="Ping Assistant and documentation">
         <div className="panel-title"><span>Ping · Documentation</span><Braces size={15} aria-hidden="true" /></div>
-        <div className="wiki-search"><input type="search" value={wikiQuery} onChange={event => { const value = event.target.value; setWikiQuery(value); setSelectedTopic(topics[value.trim().toLowerCase()] || null); }} placeholder="Ask Ping or search a keyword..." aria-label="Ask Ping or search a keyword" /><label className="wiki-options"><input type="checkbox" checked={autoAssist} onChange={event => setAutoAssist(event.target.checked)} />Follow editor selection</label></div>
+        <div className="wiki-search"><input type="search" value={wikiQuery} onChange={event => { const value = event.target.value; setWikiQuery(value); setSelectedTopic(topicFor(value)); }} placeholder="Ask Ping or search a keyword..." aria-label="Ask Ping or search a keyword" /><label className="wiki-options"><input type="checkbox" checked={autoAssist} onChange={event => setAutoAssist(event.target.checked)} />Follow editor selection</label></div>
         <div className="wiki-content">
-          {selectedTopic ? <><p className="source-tag">Official documentation · {selectedTopic.status}</p><h2>{selectedTopic.title}</h2><p>{selectedTopic.summary}</p>{selectedTopic.code && <pre><code>{selectedTopic.code}</code></pre>}<p><a href={pathToHref(selectedTopic.path)}>Read the full source →</a></p><h3>Related topics</h3><ul>{selectedTopic.related.map(topic => <li key={topic}><button type="button" className="wiki-link" onClick={() => showTopic(topic)}>{topic}</button></li>)}</ul></> :
+          {selectedTopic ? <><p className="source-tag">Official documentation · {selectedTopic.status}</p><h2>{selectedTopic.title}</h2><p>{selectedTopic.summary}</p>{selectedTopic.code && <pre><code>{selectedTopic.code}</code></pre>}<p><a href={topicHref(selectedTopic)}>Read the full source →</a></p><h3>Related topics</h3><ul>{selectedTopic.related.map(topic => <li key={topic}><button type="button" className="wiki-link" onClick={() => showTopic(topic)}>{topic}</button></li>)}</ul></> :
           wikiQuery ? <><h2>Results for “{wikiQuery}”</h2>{matches.length ? <ul className="wiki-results">{matches.map(item => <li key={item.path}><button type="button" onClick={() => setSelectedTopic({ title: item.title, summary: item.text.slice(0, 330) + (item.text.length > 330 ? '…' : ''), path: item.path, status: 'From the synchronized official source.', related: [] })}>{item.title}</button><span>{item.category}</span><a href={item.href}>Open document</a></li>)}</ul> : <p>No matching official documentation found.</p>}</> :
-          <><h2>Ask Ping</h2><p>Search a keyword or select a term in the editor. Ping uses the synchronized public specification and compiler documentation; no code is sent to an external service.</p><p>Try <button className="wiki-link" type="button" onClick={() => showTopic('let')}>let</button>, <button className="wiki-link" type="button" onClick={() => showTopic('u8')}>u8</button>, or <button className="wiki-link" type="button" onClick={() => showTopic('AST')}>AST</button>.</p><p className="source-tag">Integrated compiler revision {revision.slice(0, 12)}. {unavailableReason}</p></>}
+          <><h2>Ask Ping</h2><p>Search a keyword or select a term in the editor. Ping uses the synchronized public specification and compiler documentation; no code is sent to an external service.</p><p>Try <button className="wiki-link" type="button" onClick={() => showTopic('let')}>let</button>, <button className="wiki-link" type="button" onClick={() => showTopic('runtime traps')}>runtime traps</button>, <button className="wiki-link" type="button" onClick={() => showTopic('PIR')}>PIR</button>, or a diagnostic code such as <button className="wiki-link" type="button" onClick={() => showTopic('P6005')}>P6005</button>.</p><p className="source-tag">Integrated compiler revision {revision.slice(0, 12)}. {unavailableReason}</p></>}
         </div>
       </aside></>}
     </div>
