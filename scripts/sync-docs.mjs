@@ -27,7 +27,7 @@ try {
   execFileSync('git', ['-C', source, 'cat-file', '-e', `${revision}^{commit}`]);
   const tracked = execFileSync('git', ['-C', source, 'ls-tree', '-r', '--name-only', revision], { encoding: 'utf8' }).trim().split(/\r?\n/);
   const selected = tracked.filter(trackedPath);
-  const required = ['README.md', 'ROADMAP.md', 'CHANGELOG.md', 'LICENSE', 'specifications/LANGUAGE_SPECIFICATION.md', 'specifications/FEATURE_MATRIX.md', 'specifications/GRAMMAR.ebnf', 'specifications/TYPE_SYSTEM.md', 'examples/hello.pgr'];
+  const required = ['README.md', 'ROADMAP.md', 'CHANGELOG.md', 'LICENSE', 'docs/BUILDING.md', 'specifications/LANGUAGE_SPECIFICATION.md', 'specifications/FEATURE_MATRIX.md', 'specifications/GRAMMAR.ebnf', 'specifications/TYPE_SYSTEM.md', 'examples/hello.pgr'];
   for (const path of required) if (!selected.includes(path)) throw new Error(`Required source missing: ${path}`);
   if (selected.length < required.length || selected.length > 100) throw new Error('Unexpected source document count.');
   const contents = new Map();
@@ -55,6 +55,7 @@ try {
     if (path === 'CHANGELOG.md') return '/changelog/';
     if (path === 'CONTRIBUTING.md' || path === 'LICENSE') return '/contributing/';
     if (path === 'README.md') return '/docs/';
+    if (path === 'docs/BUILDING.md') return '/docs/getting-started/';
     if (path.startsWith('examples/')) return '/docs/examples/' + (path.endsWith('.pgr') ? '#' + path.split('/').pop().replace('.pgr', '') : '');
     if (path.startsWith('specifications/')) return '/specification/' + path.slice('specifications/'.length).replace(/\.(md|ebnf)$/i, '').toLowerCase().replaceAll('_', '-') + '/';
     if (path.startsWith('docs/adr/')) return '/specification/adr-' + path.slice('docs/adr/'.length).replace(/\.md$/i, '').toLowerCase() + '/';
@@ -122,6 +123,7 @@ function trackedPath(path) {
     path === 'LICENSE' ||
     /^specifications\/[A-Z0-9_]+\.(md|ebnf)$/.test(path) ||
     /^docs\/architecture\/[A-Z0-9_]+\.md$/.test(path) ||
+    path === 'docs/BUILDING.md' ||
     /^docs\/adr\/(README|\d{4}-[a-z0-9-]+)\.md$/.test(path) ||
     /^examples\/[a-z0-9_-]+\.(pgr|md)$/.test(path);
 }

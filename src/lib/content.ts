@@ -44,6 +44,7 @@ function linkedPath(from: string, href: string): string {
   if (target === 'ROADMAP.md') return '/roadmap/' + (anchor ? '#' + anchor : '');
   if (target === 'CHANGELOG.md') return '/changelog/' + (anchor ? '#' + anchor : '');
   if (target === 'CONTRIBUTING.md' || target === 'LICENSE') return '/contributing/' + (anchor ? '#' + anchor : '');
+  if (target === 'docs/BUILDING.md') return '/docs/getting-started/';
   const doc = sourceDocs.find(item => item.path === target);
   if (doc) return doc.href + (anchor ? '#' + anchor : '');
   return `https://github.com/Peixotou/pinguer/blob/${compilerRevision}/${target}` + (anchor ? '#' + anchor : '');
