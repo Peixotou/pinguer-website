@@ -49,7 +49,9 @@ export function topicFor(query: string): Topic | null {
   const term = query.trim().toLowerCase();
   const known = topics[term];
   if (known) return known;
-  const diagnostic = findDiagnostic(term);
+  // Only a code written with its P: selecting a number in the editor is
+  // not a question about a diagnostic.
+  const diagnostic = /^p\d{1,4}$/.test(term) ? findDiagnostic(term) : undefined;
   if (!diagnostic) return null;
   return {
     title: diagnostic.code,

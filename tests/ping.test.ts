@@ -51,6 +51,7 @@ describe('Ping assistant', () => {
     expect(topic?.summary).toContain('`clang` failed');
     expect(topic && topicHref(topic)).toBe('/docs/diagnostic-codes/#p6005');
     expect(topicFor('P9999')).toBeNull();
+    for (const number of ['1', '4', '6005']) expect(topicFor(number), number).toBeNull();
     expect(topicFor('nothing like this')).toBeNull();
   });
 });
