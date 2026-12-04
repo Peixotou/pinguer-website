@@ -5,7 +5,9 @@ import { docsNav } from '../../lib/docs-nav';
 import hello from '../../data/upstream/examples/hello.pgr?raw';
 
 export function getStaticPaths() {
-  return docsNav.filter(item => item.slug).map(item => ({ params: { slug: item.slug } }));
+  // Pages with a file of their own are not generated here.
+  const standalone: string[] = ['diagnostic-codes'];
+  return docsNav.filter(item => item.slug && !standalone.includes(item.slug)).map(item => ({ params: { slug: item.slug } }));
 }
 const slug = Astro.params.slug!;
 const pages: Record<string, { title: string; description: string; path: string }> = {
