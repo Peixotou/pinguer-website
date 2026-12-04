@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import manifest from '../src/data/upstream/manifest.json';
 import { topicFor, topicHref, topics } from '../src/lib/ping';
+import { sourceText } from '../src/lib/content';
 
 const required = [
   'runtime', 'ABI', 'PIR', 'LLVM', 'clang', 'build', 'run', 'compiler driver', 'linker',
@@ -36,6 +37,9 @@ describe('Ping assistant', () => {
     }
     expect(topicFor('run')!.status).toContain('does not run in this browser');
     expect(topicFor('runtime traps')!.summary).toContain('101');
+    // The example of a trap report is the specification's own.
+    expect(sourceText('specifications/ERROR_HANDLING.md')).toContain(topicFor('runtime traps')!.code!);
+    expect(topicFor('overflow')!.summary).toContain('certain to execute');
     expect(topicFor('exit status')!.summary).toContain('74');
     expect(topicFor('float')!.summary).toContain('f64');
     expect(topicFor('void')!.summary).toContain('()');
