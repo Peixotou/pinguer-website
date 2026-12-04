@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compilerRevision, excerpt, renderExcerpt, renderMarkdown, sourceDocs, sourceText } from '../src/lib/content';
-import { pinguerKeywords } from '../src/lib/pinguer-language';
+import { pinguerKeywords, pinguerTypes } from '../src/lib/pinguer-language';
 describe('pinned compiler content', () => {
   it('keeps source-linked docs at an identifiable revision', () => {
     expect(compilerRevision).toMatch(/^[a-f0-9]{40}$/);
@@ -34,5 +34,7 @@ describe('pinned compiler content', () => {
     expect(pinguerKeywords).toContain('func');
     expect(pinguerKeywords).toContain('let');
     expect(pinguerKeywords).not.toContain('function');
+    for (const name of ['int', 'float', 'void']) expect(pinguerTypes).toContain(name);
+    expect(sourceText('specifications/TYPE_SYSTEM.md')).toContain('| `float` | alias for `f64` |');
   });
 });

@@ -1,6 +1,7 @@
 import type * as Monaco from 'monaco-editor';
 export const pinguerKeywords = ['as', 'break', 'const', 'continue', 'else', 'false', 'func', 'if', 'import', 'let', 'return', 'true', 'var', 'while'];
-export const pinguerTypes = ['bool', 'char', 'f32', 'f64', 'i8', 'i16', 'i32', 'i64', 'int', 'string', 'u8', 'u16', 'u32', 'u64'];
+// `int`, `float` and `void` are names of `i64`, `f64` and `()` (TYPE_SYSTEM.md §2).
+export const pinguerTypes = ['bool', 'char', 'f32', 'f64', 'float', 'i8', 'i16', 'i32', 'i64', 'int', 'string', 'u8', 'u16', 'u32', 'u64', 'void'];
 export const pinguerBuiltins = ['io.print', 'io.println'];
 let registered = false;
 export function registerPinguer(monaco: typeof Monaco): void {
