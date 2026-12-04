@@ -1,5 +1,17 @@
 export type SearchItem = { title: string; path: string; href: string; category: string; text: string };
 
+/** The site's own guide pages, which the imported documents do not include. */
+export const sitePages: SearchItem[] = [
+  { title: 'Getting Started', path: 'site:/docs/getting-started/', href: '/docs/getting-started/', category: 'Guides', text: 'Install and build the compiler from source: requirements Rust clang runtime library; run a program, build an executable, how pinguer finds clang, tested platforms.' },
+  { title: 'CLI Reference', path: 'site:/docs/cli/', href: '/docs/cli/', category: 'Guides', text: 'Commands of pinguer: check, build, run, debug tokens, debug ast, debug pir, debug llvm; options and exit status.' },
+  { title: 'Compiler Explorer', path: 'site:/explorer/', href: '/explorer/', category: 'Guides', text: 'Recorded output of the compiler for the official examples: source, tokens, AST, diagnostics, PIR, LLVM IR and program output.' },
+  { title: 'Language Decisions', path: 'site:/docs/decisions/', href: '/docs/decisions/', category: 'Guides', text: 'void and float aliases, identity conversions, while true loops, floating-point output, string ordering, runtime traps, exit status 101 and 74.' },
+  { title: 'Diagnostic Codes', path: 'site:/docs/diagnostic-codes/', href: '/docs/diagnostic-codes/', category: 'Guides', text: 'Every diagnostic code of the compiler registry, from P0001 to P6009, by stage, with build errors.' }
+];
+
+/** The imported index with the site's own pages. */
+export const withSitePages = (items: SearchItem[]): SearchItem[] => [...sitePages, ...items];
+
 const aliases: Record<string, string[]> = {
   let: ['immutable', 'binding', 'mutability'],
   var: ['mutable', 'binding', 'mutability'],

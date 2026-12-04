@@ -6,7 +6,7 @@ import { registerPinguer } from '../lib/pinguer-language';
 import { actionDescriptions, compilerActions, unavailableReason } from '../lib/compiler';
 import { runTerminalCommand, type TerminalEntry } from '../lib/terminal';
 import { encodeSnippet, snippetFromHash } from '../lib/share';
-import { search, type SearchItem } from '../lib/search';
+import { search, withSitePages, type SearchItem } from '../lib/search';
 import { topicFor, topicHref, topics, type Topic } from '../lib/ping';
 
 const MonacoEditor = lazy(() => import('@monaco-editor/react'));
@@ -67,7 +67,7 @@ export default function Playground({ hello, fibonacci, revision }: Props) {
     updateTheme();
     const observer = new MutationObserver(updateTheme);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    fetch('/search-index.json').then(response => response.ok ? response.json() : Promise.reject(new Error('Documentation index unavailable.'))).then(data => setCorpus(data as SearchItem[])).catch(() => setStatus('Documentation index unavailable.'));
+    fetch('/search-index.json').then(response => response.ok ? response.json() : Promise.reject(new Error('Documentation index unavailable.'))).then(data => setCorpus(withSitePages(data as SearchItem[]))).catch(() => setStatus('Documentation index unavailable.'));
     return () => observer.disconnect();
   }, [hello]);
   useEffect(() => { try { localStorage.setItem(STORAGE_KEY, code); } catch { setStatus('Local storage is unavailable.'); } }, [code]);

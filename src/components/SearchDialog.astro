@@ -7,7 +7,7 @@
   </div>
 </dialog>
 <script>
-  import { search, type SearchItem } from '../lib/search';
+  import { search, withSitePages, type SearchItem } from '../lib/search';
   const dialog = document.querySelector<HTMLDialogElement>('#site-search');
   const input = document.querySelector<HTMLInputElement>('#global-search-input');
   const results = document.querySelector<HTMLDivElement>('#global-search-results');
@@ -22,7 +22,7 @@
       try {
         const response = await fetch('/search-index.json');
         if (!response.ok) throw new Error('Search index unavailable');
-        corpus = await response.json() as SearchItem[];
+        corpus = withSitePages(await response.json() as SearchItem[]);
       } catch {
         if (results) results.innerHTML = '<p class="no-results">Search is unavailable. Please use the documentation navigation.</p>';
         return;

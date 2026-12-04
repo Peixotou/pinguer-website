@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { search, type SearchItem } from '../src/lib/search';
+import { search, sitePages, withSitePages, type SearchItem } from '../src/lib/search';
 
 const index = JSON.parse(readFileSync('public/search-index.json', 'utf8')) as SearchItem[];
 describe('official documentation index', () => {
@@ -33,6 +33,14 @@ describe('official documentation index', () => {
     expect(first?.category).toBe('Diagnostics');
     expect(first?.href).toBe('/docs/diagnostic-codes/#p6005');
     expect(search(index, 'runtime library not found').some(item => item.title.startsWith('P6006'))).toBe(true);
+  });
+  it('finds the guide pages of the site', () => {
+    const all = withSitePages(index);
+    expect(search(all, 'explorer')[0]?.href).toBe('/explorer/');
+    expect(search(all, 'cli reference')[0]?.href).toBe('/docs/cli/');
+    expect(search(all, 'language decisions')[0]?.href).toBe('/docs/decisions/');
+    expect(new Set(all.map(item => item.path)).size).toBe(all.length);
+    expect(sitePages.every(page => page.href.startsWith('/'))).toBe(true);
   });
   it('returns no invented result for missing terms', () => {
     expect(search(index, 'zzznotpinguerzzz')).toEqual([]);
