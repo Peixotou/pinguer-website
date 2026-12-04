@@ -64,8 +64,12 @@ export function renderMarkdown(sourcePath: string, options: { headingOffset?: nu
     heading(this: { parser: { parseInline(tokens: unknown[]): string } }, { tokens, depth: sourceDepth }: { tokens: unknown[]; depth: number }): string {
       const depth = Math.min(6, sourceDepth + headingOffset);
       const text = this.parser.parseInline(tokens).replace(/<[^>]+>/g, '');
-      const plain = text.replace(/&[^;]+;/g, ' ').trim();
-      const base = idPrefix + plain.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+      const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+      const plain = text.replace(/&([a-z]+|#\d+);/g, (_, name: string) => entities[name] ?? ' ').trim();
+      // As GitHub does, which the imported documents' links are written
+      // for: punctuation is removed and each space becomes a hyphen, so
+      // "3. Power `**` and `**=` (Planned)" becomes "3-power--and--planned".
+      const base = idPrefix + plain.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s/g, '-');
       const count = used.get(base) || 0;
       used.set(base, count + 1);
       const id = base + (count ? '-' + count : '');

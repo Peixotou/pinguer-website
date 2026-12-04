@@ -14,6 +14,13 @@ describe('pinned compiler content', () => {
     expect(result.html).toContain('token-keyword');
     expect(result.html).not.toMatch(/<script/i);
   });
+  it('gives headings the IDs that GitHub gives them, which upstream links use', () => {
+    const ids = renderMarkdown('specifications/OPERATORS.md').headings.map(h => h.id);
+    expect(ids).toContain('3-power--and--planned');
+    expect(ids).toContain('4-optional-member-access--planned');
+    expect(ids).toContain('6-pipeline--planned');
+    expect(sourceText('specifications/TYPE_SYSTEM.md')).toContain('OPERATORS.md#3-power--and--planned');
+  });
   it('quotes exact passages and notices when they change', () => {
     const passage = excerpt('specifications/STANDARD_LIBRARY.md', '* floating-point: the shortest decimal digits', 'settings.');
     expect(passage.startsWith('* floating-point: the shortest decimal digits')).toBe(true);
