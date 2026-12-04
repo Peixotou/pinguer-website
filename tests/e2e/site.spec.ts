@@ -105,7 +105,7 @@ test('compiler explorer shows each recorded stage of the official examples', asy
   await page.goto('/explorer/');
   await expect(page.getByRole('heading', { name: 'Compiler Explorer', level: 1 })).toBeVisible();
   await expect(page.locator('.page-header .revision')).toContainText('Recorded Example Output');
-  const hello = page.locator('#panel-hello');
+  const hello = page.locator('#hello');
   await expect(hello.locator('#hello-source')).toContainText('io.println("Hello, Pinguer!")');
   const stages = hello.getByRole('tablist', { name: 'Stages of Hello, Pinguer!' });
   for (const [tab, panel, text] of [
@@ -124,7 +124,7 @@ test('compiler explorer shows each recorded stage of the official examples', asy
   await expect(hello.locator('#hello-run')).toContainText('pinguer run hello.pgr');
   await page.getByRole('tab', { name: 'A type error' }).click();
   await expect(hello).toBeHidden();
-  const error = page.locator('#panel-type-error');
+  const error = page.locator('#type-error');
   await error.getByRole('tab', { name: 'Diagnostics', exact: true }).click();
   await expect(error.locator('#type-error-check')).toContainText('error[P4001]: expected `bool`, found `i64`');
   await expect(error.locator('#type-error-check')).toContainText('exit status 1');
