@@ -3,8 +3,9 @@
 // website: every stage is the output of `pinguer` at the synchronized
 // revision, run on this machine.
 //
-//   PINGUER_BIN         the `pinguer` executable, built at the revision
-//   PINGUER_SOURCE_DIR  the compiler checkout it was built from
+//   PINGUER_BIN         the `pinguer` executable, built from the checkout:
+//                       inside it, as in its `target` directory
+//   PINGUER_SOURCE_DIR  the compiler checkout, at the synchronized revision
 //   PINGUER_CLANG       the clang that `pinguer build` and `run` use
 //
 // The recording fails, and writes nothing, if the checkout is not at the
@@ -14,7 +15,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -28,6 +29,12 @@ const bin = resolve(process.env.PINGUER_BIN);
 const sourceDir = resolve(process.env.PINGUER_SOURCE_DIR);
 const clang = /[\\/]/.test(process.env.PINGUER_CLANG) ? resolve(process.env.PINGUER_CLANG) : process.env.PINGUER_CLANG;
 
+// The version string is the same at every revision, so the executable is
+// tied to the checkout by its location instead.
+const inside = relative(sourceDir, bin);
+if (!inside || inside.startsWith('..') || isAbsolute(inside)) {
+  throw new Error('PINGUER_BIN must be built from PINGUER_SOURCE_DIR: use the executable in its target directory.');
+}
 const head = execFileSync('git', ['-C', sourceDir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 if (head !== manifest.revision) throw new Error(`The compiler checkout is at ${head}, not at the synchronized ${manifest.revision}.`);
 const dirty = execFileSync('git', ['-C', sourceDir, 'status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).trim();
