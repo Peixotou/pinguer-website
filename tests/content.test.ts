@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compilerRevision, renderMarkdown, sourceDocs, sourceText } from '../src/lib/content';
+import { compilerRevision, excerpt, renderExcerpt, renderMarkdown, sourceDocs, sourceText } from '../src/lib/content';
 import { pinguerKeywords } from '../src/lib/pinguer-language';
 describe('pinned compiler content', () => {
   it('keeps source-linked docs at an identifiable revision', () => {
@@ -13,6 +13,15 @@ describe('pinned compiler content', () => {
     expect(result.headings.some(h => h.id === '3-program-structure-normative-v01')).toBe(true);
     expect(result.html).toContain('token-keyword');
     expect(result.html).not.toMatch(/<script/i);
+  });
+  it('quotes exact passages and notices when they change', () => {
+    const passage = excerpt('specifications/STANDARD_LIBRARY.md', '* floating-point: the shortest decimal digits', 'settings.');
+    expect(passage.startsWith('* floating-point: the shortest decimal digits')).toBe(true);
+    expect(passage).toContain('`1e16`');
+    expect(passage.trimEnd().endsWith('settings.')).toBe(true);
+    expect(() => excerpt('specifications/TYPE_SYSTEM.md', 'a sentence that is not there', 'x')).toThrow(/no longer contains/);
+    expect(() => excerpt('specifications/TYPE_SYSTEM.md', '* `float` is an alias for `f64`', 'an ending that is not there')).toThrow(/no longer contains/);
+    expect(renderExcerpt('specifications/ERROR_HANDLING.md', '| Kind | Condition |', '| `conversion out of range` |')).toContain('<table>');
   });
   it('registers Pinguer keywords rather than a borrowed language', () => {
     expect(pinguerKeywords).toContain('func');

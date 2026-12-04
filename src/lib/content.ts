@@ -55,8 +55,8 @@ function linkedPath(from: string, href: string): string {
  * its own headings, `headingOffset` lowers its heading levels and
  * `idPrefix` keeps its heading IDs distinct from the page's.
  */
-export function renderMarkdown(sourcePath: string, options: { headingOffset?: number; idPrefix?: string } = {}): { html: string; headings: { id: string; text: string; level: number }[] } {
-  const { headingOffset = 0, idPrefix = '' } = options;
+export function renderMarkdown(sourcePath: string, options: { headingOffset?: number; idPrefix?: string; text?: string } = {}): { html: string; headings: { id: string; text: string; level: number }[] } {
+  const { headingOffset = 0, idPrefix = '', text: excerpt } = options;
   const headings: { id: string; text: string; level: number }[] = [];
   const used = new Map<string, number>();
   const marked = new Marked({ gfm: true });
@@ -85,9 +85,9 @@ export function renderMarkdown(sourcePath: string, options: { headingOffset?: nu
     }
   };
   marked.use({ renderer: renderer as never });
-  const raw = sourcePath.endsWith('.ebnf') || sourcePath.endsWith('.pgr')
+  const raw = excerpt ?? (sourcePath.endsWith('.ebnf') || sourcePath.endsWith('.pgr')
     ? ['```text', sourceText(sourcePath), '```'].join('\n')
-    : sourceText(sourcePath);
+    : sourceText(sourcePath));
   const html = sanitizeHtml(marked.parse(raw) as string, {
     allowedTags: [...sanitizeHtml.defaults.allowedTags, 'img', 'h1', 'h2', 'del'],
     allowedAttributes: {
@@ -100,4 +100,26 @@ export function renderMarkdown(sourcePath: string, options: { headingOffset?: nu
     allowedSchemesByTag: { img: ['https'] }
   });
   return { html, headings };
+}
+
+/**
+ * The lines of an imported document from the first one containing `from`
+ * to the first one at or after it containing `to`, without their common
+ * indentation. Fails if either is missing, so that a page quoting a
+ * passage notices when the passage changes.
+ */
+export function excerpt(sourcePath: string, from: string, to: string): string {
+  const lines = sourceText(sourcePath).split('\n');
+  const start = lines.findIndex(line => line.includes(from));
+  if (start < 0) throw new Error(`${sourcePath} no longer contains "${from}".`);
+  const end = lines.findIndex((line, index) => index >= start && line.includes(to));
+  if (end < 0) throw new Error(`${sourcePath} no longer contains "${to}" after "${from}".`);
+  const chosen = lines.slice(start, end + 1);
+  const indent = Math.min(...chosen.filter(line => line.trim()).map(line => line.match(/^ */)![0].length));
+  return chosen.map(line => line.slice(indent)).join('\n');
+}
+
+/** Renders a passage of an imported document, as `excerpt` selects it. */
+export function renderExcerpt(sourcePath: string, from: string, to: string): string {
+  return renderMarkdown(sourcePath, { text: excerpt(sourcePath, from, to) }).html;
 }

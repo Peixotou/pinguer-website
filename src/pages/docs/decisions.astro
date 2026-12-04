@@ -1,0 +1,31 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { renderExcerpt, sourceDocs } from '../../lib/content';
+
+// Each decision quotes its passage of the synchronized specification;
+// the build fails if a passage is no longer there.
+const decisions = [
+  { id: 'void', title: '`void` is a name of the unit type', path: 'specifications/TYPE_SYSTEM.md', from: '* `void` is likewise a second name of the unit type', to: 'the value is still written `()`.' },
+  { id: 'float', title: '`float` is an alias of `f64`', path: 'specifications/TYPE_SYSTEM.md', from: '* `float` is an alias for `f64`', to: 'type `f64`.' },
+  { id: 'identity-conversions', title: 'Every type converts to itself', path: 'specifications/TYPE_SYSTEM.md', from: '| From → To | Behaviour |', to: '| `T` → `T` |' },
+  { id: 'endless-loops', title: 'A `while true` loop without a reachable `break` cannot complete', path: 'specifications/LANGUAGE_SPECIFICATION.md', from: '* A `while` statement whose condition is a constant expression', to: '`while` statement can complete normally.' },
+  { id: 'floating-point-output', title: 'Floating-point values print with the shortest digits', path: 'specifications/STANDARD_LIBRARY.md', from: '* floating-point: the shortest decimal digits', to: 'settings.' },
+  { id: 'string-ordering', title: 'Strings have no ordering in v0.1', path: 'specifications/TYPE_SYSTEM.md', from: '* `<`, `<=`, `>`, `>=` are defined for two operands', to: '(§12, question 3).' },
+  { id: 'runtime-traps', title: 'Run-time errors are traps', path: 'specifications/ERROR_HANDLING.md', from: '| Kind | Condition |', to: '| `conversion out of range` |' },
+  { id: 'exit-status-101', title: 'A trap is reported and exits with status 101', path: 'specifications/ERROR_HANDLING.md', from: '1. buffered standard output is flushed;', to: '4. no further Pinguer code runs' },
+  { id: 'write-errors', title: 'A failed write to standard output exits with status 74', path: 'specifications/STANDARD_LIBRARY.md', from: '* A write error (for example a closed pipe', to: 'a termination by the `SIGPIPE` signal.' }
+].map(decision => ({
+  ...decision,
+  html: renderExcerpt(decision.path, decision.from, decision.to),
+  href: sourceDocs.find(doc => doc.path === decision.path)!.href
+}));
+const inline = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+<Docs title="Language Decisions" description="Decisions of the v0.1 language and runtime made with native compilation, quoted from the synchronized specification." current="decisions" sourcePath="specifications/TYPE_SYSTEM.md" headings={decisions.map(decision => ({ id: decision.id, text: decision.title.replaceAll('`', ''), level: 2 }))}>
+  <p>These rules were settled while the compiler gained its runtime and native code generation. Each section quotes the passage of the specification that states it, at the synchronized revision; the linked document is normative.</p>
+  {decisions.map(decision => <section aria-labelledby={decision.id}>
+    <h2 id={decision.id}><Fragment set:html={inline(decision.title)} /> <a class="heading-link" href={`#${decision.id}`}>#</a></h2>
+    <blockquote class="spec-quote" set:html={decision.html} />
+    <p class="quote-source">From <a href={decision.href}>{decision.path}</a></p>
+  </section>)}
+</Docs>
