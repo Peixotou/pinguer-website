@@ -11,7 +11,25 @@ const aliases: Record<string, string[]> = {
   diagnostics: ['error', 'codes'],
   compiler: ['architecture', 'lexer', 'parser'],
   int: ['integer', 'type'],
-  u8: ['integer', 'primitive']
+  u8: ['integer', 'primitive'],
+  runtime: ['runtime library', 'trap', 'pinguer_rt'],
+  abi: ['application binary interface', 'runtime interface'],
+  pir: ['pinguer ir', 'intermediate representation', 'lowering'],
+  llvm: ['llvm ir', 'code generation'],
+  clang: ['pinguer_clang', 'llvm', 'linker'],
+  build: ['pinguer build', 'executable', 'clang'],
+  run: ['pinguer run', 'executable', 'exit status'],
+  driver: ['compiler driver', 'pipeline'],
+  linker: ['link', 'clang', 'runtime library'],
+  executable: ['native executable', 'pinguer build'],
+  trap: ['traps', 'integer overflow', 'exit status 101'],
+  traps: ['trap', 'integer overflow', 'exit status 101'],
+  'exit status': ['101', '74', 'status'],
+  'division by zero': ['remainder by zero', 'trap'],
+  shift: ['shift amount out of range', 'trap'],
+  conversion: ['conversions', 'as', 'conversion out of range'],
+  void: ['unit type', '()'],
+  float: ['f64', 'alias']
 };
 function distance(a: string, b: string): number {
   if (Math.abs(a.length - b.length) > 2) return 3;
