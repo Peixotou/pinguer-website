@@ -1,6 +1,6 @@
 ---
 import Docs from '../../layouts/Docs.astro';
-import { renderMarkdown, compilerRevision } from '../../lib/content';
+import { renderMarkdown } from '../../lib/content';
 import { docsNav } from '../../lib/docs-nav';
 import hello from '../../data/upstream/examples/hello.pgr?raw';
 
@@ -16,25 +16,45 @@ const pages: Record<string, { title: string; description: string; path: string }
 };
 const page = pages[slug];
 const rendered = page && renderMarkdown(page.path);
+const buildingGuide = renderMarkdown('docs/BUILDING.md', { headingOffset: 2, idPrefix: 'guide-' });
 ---
-{slug === 'getting-started' ? <Docs title="Getting Started" description="Build the current compiler from source and inspect your first Pinguer program." current={slug} sourcePath="README.md" headings={[{ id: 'project-status', text: 'Project Status', level: 2 }, { id: 'installation', text: 'Installation', level: 2 }, { id: 'hello-pinguer', text: 'Hello, Pinguer!', level: 2 }, { id: 'compiler-commands', text: 'Compiler Commands', level: 2 }]}>
-  <h2 id="project-status">Project Status <a class="heading-link" href="#project-status">#</a></h2>
-  <p>Pinguer is <strong>0.1.0-dev, pre-alpha</strong>. The current CLI can print tokens and syntax trees for source files. It cannot check types, compile, or run programs yet. These capabilities are tracked in the <a href="/roadmap/">roadmap</a>.</p>
-  <h2 id="installation">Installation <a class="heading-link" href="#installation">#</a></h2>
-  <p>There are no prebuilt releases. Install stable Rust and a platform C toolchain, clone the <a href="https://github.com/Peixotou/pinguer">compiler repository</a>, then build its workspace:</p>
+{slug === 'getting-started' ? <Docs title="Getting Started" description="Build the Pinguer compiler from source, then compile and run your first program." current={slug} sourcePath="docs/BUILDING.md" headings={[{ id: 'project-status', text: 'Project status', level: 2 }, { id: 'prerequisites', text: 'Prerequisites', level: 2 }, { id: 'build-the-compiler', text: 'Build the compiler', level: 2 }, { id: 'run-a-program', text: 'Run a program', level: 2 }, { id: 'build-an-executable', text: 'Build an executable', level: 2 }, { id: 'how-pinguer-finds-clang', text: 'How pinguer finds clang', level: 2 }, { id: 'tested-platforms', text: 'Tested platforms', level: 2 }, { id: 'official-build-guide', text: 'Official build guide', level: 2 }]}>
+  <h2 id="project-status">Project status <a class="heading-link" href="#project-status">#</a></h2>
+  <p>Pinguer is <strong>0.1.0-dev, pre-alpha</strong>. The compiler checks programs and compiles v0.1 programs to native executables through LLVM: <code>pinguer build</code> writes an executable and <code>pinguer run</code> builds and runs one. There is <strong>no official release</strong> and there are no prebuilt binaries; build the compiler from source as described here.</p>
+  <h2 id="prerequisites">Prerequisites <a class="heading-link" href="#prerequisites">#</a></h2>
+  <ul>
+    <li><strong>Rust</strong>, stable, with <code>rustfmt</code> and <code>clippy</code>: the compiler uses Edition 2024 and <code>let</code> chains (Rust 1.88 or newer).</li>
+    <li><strong>A platform C toolchain</strong>, which Rust needs to link the compiler: the Visual Studio Build Tools on Windows, <code>cc</code> on Linux, the Xcode Command Line Tools on macOS.</li>
+    <li><strong>clang 16 or newer, or Apple clang 15 or newer</strong>, to build Pinguer programs (<a href="/specification/adr-0026-locating-and-invoking-clang/">ADR-0026</a>). These minimums are declared but not yet tested; CI uses newer versions.</li>
+  </ul>
+  <p>The compiler has no third-party Rust dependencies.</p>
+  <h2 id="build-the-compiler">Build the compiler <a class="heading-link" href="#build-the-compiler">#</a></h2>
   <pre><code>git clone https://github.com/Peixotou/pinguer.git
 cd pinguer
 cargo build --workspace
 cargo test --workspace</code></pre>
-  <p>See the <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/docs/BUILDING.md`}>upstream build guide</a> for platform details.</p>
-  <h2 id="hello-pinguer">Hello, Pinguer! <a class="heading-link" href="#hello-pinguer">#</a></h2>
-  <p>This is the official <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/examples/hello.pgr`}>example source</a>. It illustrates specified syntax; the current compiler cannot execute it.</p>
+  <p><code>cargo build --workspace</code> writes <code>pinguer</code> to <code>target/debug</code> together with the <strong>runtime library</strong> that every program is linked with (<code>pinguer_runtime.lib</code> on Windows, <code>libpinguer_runtime.a</code> elsewhere). Run it before <code>cargo test</code>: the tests that build programs need the runtime library next to <code>pinguer</code>. A copy of <code>pinguer</code> in another directory finds the runtime library through <code>PINGUER_RUNTIME</code>.</p>
+  <h2 id="run-a-program">Run a program <a class="heading-link" href="#run-a-program">#</a></h2>
+  <p>The official <a href="/docs/examples/">hello example</a>:</p>
   <pre><code>{hello.trim()}</code></pre>
-  <h2 id="compiler-commands">Compiler Commands <a class="heading-link" href="#compiler-commands">#</a></h2>
-  <p>Available in the compiler CLI: <code>help</code>, <code>version</code>, <code>debug tokens &lt;file&gt;</code>, and <code>debug ast &lt;file&gt;</code>. Token and AST output formats are development interfaces and are not stable.</p>
-  <pre><code>cargo run -p pinguer_cli -- debug tokens examples/hello.pgr
-cargo run -p pinguer_cli -- debug ast examples/hello.pgr</code></pre>
-  <p>The browser Playground does not bundle the compiler yet, so its Tokens and AST actions remain unavailable.</p>
+  <pre><code>cargo run -p pinguer_cli -- run examples/hello.pgr</code></pre>
+  <p><code>pinguer run</code> builds the program into a new temporary directory, runs it, and exits with the program's status: 0 on success, 101 after a runtime trap, 74 if writing to standard output failed. A file with errors is not built; its diagnostics are printed and the status is 1. The output of each stage for the official examples is in the <a href="/explorer/">Compiler Explorer</a>.</p>
+  <h2 id="build-an-executable">Build an executable <a class="heading-link" href="#build-an-executable">#</a></h2>
+  <pre><code>cargo run -p pinguer_cli -- build examples/fibonacci.pgr -o fibonacci
+./fibonacci</code></pre>
+  <p>Without <code>-o</code>, the executable is written to the current directory under the name of the source file, with <code>.exe</code> on Windows. It is built for the platform the compiler runs on; there is no cross-compilation. Every command, option and exit status is in the <a href="/docs/cli/">CLI reference</a>.</p>
+  <h2 id="how-pinguer-finds-clang">How pinguer finds clang <a class="heading-link" href="#how-pinguer-finds-clang">#</a></h2>
+  <ol>
+    <li><code>--clang &lt;path&gt;</code> on the command line, or else the environment variable <code>PINGUER_CLANG</code>. A program named this way must be a usable clang; the compiler does not fall back to another.</li>
+    <li><code>clang</code> through <code>PATH</code>.</li>
+    <li>Where LLVM installs it: <code>%ProgramFiles%\LLVM\bin\clang.exe</code> on Windows, whose official installer does not add clang to <code>PATH</code>; <code>xcrun --find clang</code> and the Homebrew prefixes on macOS; <code>clang-40</code> down to <code>clang-16</code> on Linux.</li>
+  </ol>
+  <p>The first candidate whose version is supported is used. When none is, <code>P6002</code> lists what was searched; the other build errors are listed in the <a href="/docs/diagnostic-codes/">diagnostic code reference</a>. Nothing runs through a shell, and nothing is downloaded.</p>
+  <h2 id="tested-platforms">Tested platforms <a class="heading-link" href="#tested-platforms">#</a></h2>
+  <p>CI builds and runs Pinguer programs on <strong>Linux x86-64</strong>, <strong>Windows x86-64</strong> and <strong>macOS ARM64</strong>. The compiler also knows three more targets (Windows ARM64, Linux ARM64 and macOS x86-64), which are not tested. On Windows, Smart App Control may refuse to start newly built, unsigned programs (<code>os error 4551</code>); <code>pinguer</code> says so when it happens.</p>
+  <h2 id="official-build-guide">Official build guide <a class="heading-link" href="#official-build-guide">#</a></h2>
+  <p>The compiler repository's build guide, at the synchronized revision:</p>
+  <div class="imported-doc" set:html={buildingGuide.html} />
 </Docs> : page && rendered ? <Docs title={page.title} description={page.description} current={slug} sourcePath={page.path} headings={rendered.headings}>
   <div set:html={rendered.html} />
 </Docs> : null}
