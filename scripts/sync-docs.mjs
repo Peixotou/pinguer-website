@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseRegistry } from './registry.mjs';
 
 const upstream = 'https://github.com/Peixotou/pinguer.git';
 const revision = process.env.PINGUER_REVISION || 'da41c6db98d6cdd0bcd9404a5c7894c9fc8786e3';
@@ -50,6 +51,10 @@ try {
   if (logo.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('Official logo is not a PNG.');
   const compilerVersion = contents.get('README.md').match(/\b\d+\.\d+\.\d+(?:-[a-z0-9.]+)?\b/i)?.[0];
   if (!compilerVersion) throw new Error('Compiler version missing from README.md.');
+  // The official registry of diagnostic codes, read from the compiler's source.
+  const registryPath = 'compiler/diagnostics/src/codes.rs';
+  const registrySource = execFileSync('git', ['-C', source, 'show', `${revision}:${registryPath}`], { encoding: 'utf8', maxBuffer: 1024 * 1024 });
+  const diagnostics = parseRegistry(registrySource);
   const manifest = {
     repository: upstream,
     revision,
@@ -59,6 +64,11 @@ try {
     testFunctions,
     synchronizedAt: new Date().toISOString(),
     files,
+    diagnosticRegistry: {
+      path: registryPath,
+      sha256: createHash('sha256').update(registrySource).digest('hex'),
+      count: diagnostics.length
+    },
     logoSha256: createHash('sha256').update(logo).digest('hex')
   };
   const routeFor = path => {
@@ -80,6 +90,15 @@ try {
     const category = path.startsWith('docs/adr/') ? 'ADRs' : path.startsWith('docs/architecture/') ? 'Compiler internals' : path.startsWith('examples/') ? 'Examples' : path.startsWith('specifications/') ? 'Specification' : 'Project';
     return { title, path, href: routeFor(path), category, text: text.slice(0, 20000) };
   });
+  for (const diagnostic of diagnostics) {
+    searchIndex.push({
+      title: `${diagnostic.code} ${diagnostic.summary}`,
+      path: `${registryPath}#${diagnostic.code}`,
+      href: `/docs/diagnostic-codes/#${diagnostic.code.toLowerCase()}`,
+      category: 'Diagnostics',
+      text: `${diagnostic.description} ${diagnostic.name}`
+    });
+  }
   const nonce = randomUUID();
   const stagedDocs = join(root, 'src', 'data', `.upstream-stage-${nonce}`);
   const stagedLogo = join(root, 'public', `.pinguer-logo-${nonce}.png`);
@@ -98,6 +117,7 @@ try {
       writeFileSync(target, content);
     }
     writeFileSync(join(stagedDocs, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+    writeFileSync(join(stagedDocs, 'diagnostics.json'), JSON.stringify(diagnostics, null, 2) + '\n');
     writeFileSync(stagedLogo, logo);
     writeFileSync(stagedIndex, JSON.stringify(searchIndex));
     for (const [target, staged] of replacements) {
@@ -138,3 +158,4 @@ function trackedPath(path) {
     /^docs\/adr\/(README|\d{4}-[a-z0-9-]+)\.md$/.test(path) ||
     /^examples\/[a-z0-9_-]+\.(pgr|md)$/.test(path);
 }
+
