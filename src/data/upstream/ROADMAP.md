@@ -50,11 +50,27 @@ done only when its criteria are met and CI is green. Dates are not promised.
 * **Done when:** every normative rule in TYPE_SYSTEM.md and
   LANGUAGE_SPECIFICATION.md has tests; every diagnostic has a code and test.
 
-### Phase 04 — PIR, code generation and runtime
+### Phase 04 — PIR, code generation and runtime (complete)
+
+Phase 04 is carried out in two parts, and is done when both are.
+
+#### Phase 04A — Runtime and compiler driver
+
+* The runtime support library behind a documented C ABI: buffered standard
+  output for `std.io.print`/`println`, number formatting, trap reporting and
+  process termination.
+* A compiler driver that runs the front end and hands only valid programs
+  to later stages; the target and artifact contracts of the back end.
+* **Done when:** the runtime's output, traps and termination are tested in
+  child processes on Windows, Linux and macOS, and `pinguer check` runs
+  through the driver.
+
+#### Phase 04B — PIR, code generation and executables
 
 * PIR lowering with explicit overflow checks and trap edges.
-* Textual LLVM IR generation; `clang` driver; runtime support for output and
-  traps; `std.io.print`/`println`.
+* Textual LLVM IR generation; locating and invoking `clang`
+  ([ADR-0026](docs/adr/0026-locating-and-invoking-clang.md)); linking with
+  the runtime.
 * `pinguer build` and `pinguer run`.
 * **Done when:** compile-and-run tests (stdout, stderr, exit status, every
   trap) pass on Windows, Linux and macOS.
@@ -88,9 +104,7 @@ Order is tentative and depends on design validation:
 
 | Question | Blocks | Next step |
 |---|---|---|
-| Runtime implementation strategy, trap exit status and trap message format | Phase 04 | ADR at the start of Phase 04 |
-| Minimum supported Rust and LLVM versions | Release | Establish through the CI matrix |
-| Cross-platform CI results (Linux, macOS ARM64) | Release | Observe the workflow on GitHub |
+| Minimum supported Rust and LLVM versions | Release | clang 16 and Apple clang 15 are required (ADR-0026), but CI builds programs only with clang 20 and 21 and Apple clang 21; test the minimums in the CI matrix |
 | Ownership model | Heap types after v0.1 | Prototype per [OWNERSHIP_MODEL.md §6](specifications/OWNERSHIP_MODEL.md#6-validation-plan) |
 | Concurrency model | Async features | Prototype and ADR ([CONCURRENCY_MODEL.md](specifications/CONCURRENCY_MODEL.md)) |
 | Explicit generic argument syntax | Generics | ADR together with the generics design |

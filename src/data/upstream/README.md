@@ -16,7 +16,10 @@ newline-terminated statements. See the
 
 ## Status
 
-**0.1.0-dev, pre-alpha. Pinguer cannot compile or run programs yet.**
+**0.1.0-dev, pre-alpha.** Pinguer compiles v0.1 programs to native
+executables through LLVM: `pinguer build` and `pinguer run` need `clang`
+16 or newer. CI builds and runs programs on x86-64 Linux, x86-64 Windows
+and ARM64 macOS. There are no releases yet.
 
 | Component | State |
 |---|---|
@@ -25,8 +28,12 @@ newline-terminated statements. See the
 | Diagnostics, human and JSON (`compiler/diagnostics`) | Implemented |
 | Lexer (`compiler/lexer`) | Implemented |
 | Syntax tree and parser (`compiler/ast`, `compiler/parser`) | Implemented |
-| Semantic analysis, code generation | Not started |
-| CLI (`cli`) | `help`, `version`, `debug tokens` and `debug ast` only |
+| Semantic analysis: names, types, constants, control flow (`compiler/semantic`) | Implemented |
+| PIR and lowering, with explicit checks before trapping operations (`compiler/ir`, `compiler/lower`) | Implemented |
+| LLVM IR generation (`compiler/codegen`) | Implemented |
+| Compiler driver: pipeline, targets, finding `clang` and the runtime, building executables (`compiler/driver`) | Implemented |
+| Runtime library: output, formatting, traps, termination (`runtime`) | Implemented, linked into every program |
+| CLI (`cli`) | `help`, `version`, `check`, `build`, `run` and the `debug` commands |
 
 The phases toward v0.1.0 are described in [ROADMAP.md](ROADMAP.md).
 
@@ -37,15 +44,16 @@ below.
 
 ## Building
 
-Requires stable Rust and a platform C toolchain; see
-[docs/BUILDING.md](docs/BUILDING.md).
+Requires stable Rust and a platform C toolchain, and `clang` 16 or newer
+to build Pinguer programs; see [docs/BUILDING.md](docs/BUILDING.md).
 
 ```sh
 cargo build --workspace
 cargo test --workspace
 ```
 
-The executable is `target/debug/pinguer` (`pinguer.exe` on Windows).
+The executable is `target/debug/pinguer` (`pinguer.exe` on Windows); the
+runtime library that programs are linked with is built next to it.
 
 ## Example
 
@@ -60,9 +68,54 @@ func main() {
 }
 ```
 
-The commands that process source code today print the token stream and the
-syntax tree. Their output formats are unstable and meant for compiler
-development:
+`pinguer run` builds a program and runs it; `pinguer build` writes the
+executable:
+
+```console
+$ cargo run -p pinguer_cli -- run examples/hello.pgr
+Hello, Pinguer!
+$ cargo run -p pinguer_cli -- build examples/fibonacci.pgr
+$ ./fibonacci
+0: 0
+1: 1
+...
+20: 6765
+true
+```
+
+A run-time error stops the program with a trap, reported with its
+location, and exit status 101:
+
+```text
+trap: integer overflow at main.pgr:3:14
+```
+
+`pinguer check` reports the lexical, syntax and semantic errors of a program
+without generating code, and prints nothing when there are none:
+
+```console
+$ cargo run -p pinguer_cli -- check examples/fibonacci.pgr
+$ echo $?
+0
+```
+
+For a file whose `main` function contains `let x: bool = 1`, standard error
+is:
+
+```text
+error[P4001]: expected `bool`, found `i64`
+ --> bad.pgr:2:19
+  |
+2 |     let x: bool = 1
+  |            ---- expected because of this annotation
+  |                   ^ this has type `i64`
+
+error: aborting due to 1 previous error
+```
+
+The `debug` commands print the token stream, the syntax tree, the PIR and
+the LLVM IR of a program. Their output formats are unstable and meant for
+compiler development:
 
 ```console
 $ cargo run -p pinguer_cli -- debug tokens examples/hello.pgr

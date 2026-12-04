@@ -3,8 +3,10 @@
 Status: sections 1–4 are **Normative (v0.1)** for observable behaviour;
 implementation choices are recorded in ADRs and may change without changing
 the language. Sections 5–6 are **Proposals**.
-Implementation: source loading, spans, diagnostics, lexing and parsing exist;
-the remaining stages are not started.
+Implementation: every stage of section 3 exists, and `pinguer build`
+produces native executables for the platform the compiler runs on. CI
+builds and runs programs on x86-64 Linux, x86-64 Windows and ARM64 macOS;
+the other three targets are not tested.
 
 ## 1. Overview
 
@@ -35,14 +37,14 @@ tokens
   │  pinguer_parser       syntax tree, syntax diagnostics      [implemented]
   ▼
 AST
-  │  semantic analysis    name resolution, type checking,      [not started]
-  │                       control-flow checks (returns, loops)
+  │  pinguer_semantic     name resolution, type checking,      [implemented]
+  │                       constants, control flow (returns, loops)
   ▼
 typed AST (AST + side tables)
-  │  PIR lowering         typed control-flow graph              [not started]
+  │  pinguer_lower        typed control-flow graph              [implemented]
   ▼
 PIR
-  │  LLVM codegen         textual LLVM IR                       [not started]
+  │  pinguer_codegen      textual LLVM IR                       [implemented]
   ▼
 .ll file
   │  clang                optimization, object code, linking    [external]
@@ -72,9 +74,10 @@ separate HIR or LIR in v0.1.
   which traps occur (see [ERROR_HANDLING.md §2](ERROR_HANDLING.md#2-traps-normative-v01)).
 * **Runtime:** generated programs link against the platform C runtime for
   process start-up, output and termination. The Pinguer runtime support code
-  (trap reporting, output formatting) is kept minimal. **Unresolved:** whether
-  it is generated directly as LLVM IR or written in another language and
-  linked as a library ([ADR-0003](../docs/adr/0003-llvm-via-textual-ir-and-clang.md)).
+  (output buffering and formatting, trap reporting) is kept minimal; it is
+  a Rust library linked statically into every program, through the
+  interface of [ABI.md §5](ABI.md)
+  ([ADR-0036](../docs/adr/0036-runtime-architecture.md)).
 
 ## 5. Reproducible builds (Proposal, design requirement)
 

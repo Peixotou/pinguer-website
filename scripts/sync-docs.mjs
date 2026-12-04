@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseRegistry } from './registry.mjs';
 
 const upstream = 'https://github.com/Peixotou/pinguer.git';
-const revision = process.env.PINGUER_REVISION || 'da41c6db98d6cdd0bcd9404a5c7894c9fc8786e3';
+const revision = process.env.PINGUER_REVISION || 'a840726134d5165f0e4ac53016c99daa0b2ece21';
 if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error('PINGUER_REVISION must be a full Git commit SHA.');
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));

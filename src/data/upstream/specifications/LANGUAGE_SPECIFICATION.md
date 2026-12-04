@@ -171,7 +171,9 @@ Rules:
   scope.
 * A declaration in an inner block may shadow a binding of an outer block.
   Whether this should produce a warning is **Unresolved**.
-* Cyclic constant definitions are an error.
+* Cyclic constant definitions are an error. Each set of constants that
+  depend on one another is reported once, at the first of them in source
+  order ([ADR-0033](../docs/adr/0033-constant-evaluation.md)).
 * Type names and value names live in separate namespaces.
 
 ## 6. Functions (Normative v0.1)
@@ -222,6 +224,21 @@ while i < 10 {
 * No parentheses around conditions; braces are mandatory.
 * `break` and `continue` apply to the innermost `while` loop and are errors
   outside a loop.
+* A `while` statement whose condition is a constant expression
+  ([METAPROGRAMMING.md §1](METAPROGRAMMING.md#1-constant-expressions-normative-v01))
+  with the value `true` cannot complete normally unless a reachable `break`
+  exits it; a `break` in a nested loop exits only that loop. Every other
+  `while` statement can complete normally.
+* A statement is reachable if its block is reachable and no earlier
+  statement of the block cannot complete normally: `return`, `break`,
+  `continue`, a block that cannot complete normally, an `if` with an `else`
+  none of whose branches can complete normally, or a `while` statement as
+  above. The body of a function is reachable; the branches of an `if`, the
+  body of a `while` and a block statement are reachable when their
+  statement is. The conditions of `if` statements are not evaluated for
+  this purpose, so `if true { return }` can complete normally. Reachability decides whether
+  control can reach the end of a function (§6) and whether a loop can
+  complete; unreachable code is not an error.
 * In v0.1, `if` and blocks are statements, not expressions. Expression-oriented
   control flow (`if` and `match` producing values) is a
   [proposal](FUNCTIONAL_PROGRAMMING.md#expression-oriented-control-flow).

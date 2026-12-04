@@ -32,11 +32,20 @@ supersedes an earlier one.
 | [0023](0023-no-placeholder-directories.md) | No placeholder directories | Accepted |
 | [0024](0024-control-characters-and-line-separators.md) | Rejection of control characters and Unicode line separators | Accepted |
 | [0025](0025-string-interpolation-syntax.md) | String interpolation syntax | Proposed |
-| [0026](0026-locating-and-invoking-clang.md) | Locating and invoking clang | Proposed |
+| [0026](0026-locating-and-invoking-clang.md) | Locating and invoking clang | Accepted |
 | [0027](0027-parser-architecture.md) | Parser architecture | Accepted |
 | [0028](0028-ast-representation.md) | AST representation | Accepted |
 | [0029](0029-parser-error-recovery.md) | Parser error recovery | Accepted |
 | [0030](0030-parser-resource-limits.md) | Parser resource limits | Accepted |
+| [0031](0031-semantic-analysis-architecture.md) | Semantic analysis architecture | Accepted |
+| [0032](0032-expected-types-and-literals.md) | Expected types and literal typing | Accepted |
+| [0033](0033-constant-evaluation.md) | Constant evaluation | Accepted |
+| [0034](0034-semantic-error-propagation.md) | Semantic error propagation | Accepted |
+| [0035](0035-control-flow-analysis.md) | Control-flow analysis | Accepted, amended 2026-11-30 |
+| [0036](0036-runtime-architecture.md) | Runtime architecture | Accepted |
+| [0037](0037-compiler-driver.md) | Compiler driver | Accepted |
+| [0038](0038-pir.md) | PIR | Accepted |
+| [0039](0039-code-generation.md) | Code generation | Accepted |
 
 ## Template
 

@@ -4,7 +4,15 @@ Status: section 2 (traps) is **Normative (v0.1)**. Section 1 is **Planned**
 (target v0.3, [ADR-0013](../docs/adr/0013-prefix-try.md),
 [ADR-0018](../docs/adr/0018-optional-operators.md)) except where marked
 **Unresolved**.
-Implementation: not started.
+Implementation: traps whose operands are constants are detected at compile
+time where they are certain to happen
+([ADR-0033](../docs/adr/0033-constant-evaluation.md)); the runtime reports
+traps and terminates the process as section 2 specifies
+([ADR-0036](../docs/adr/0036-runtime-architecture.md)); compiled programs
+check every trapping condition before its operation and report the trap
+with its location ([ADR-0038](../docs/adr/0038-pir.md),
+[ADR-0039](../docs/adr/0039-code-generation.md)). Error values are not
+started.
 
 Pinguer distinguishes two kinds of failure:
 
@@ -101,9 +109,9 @@ follows it, which includes postfix chains and `**`:
   Mixing is an error: an `Option` in a `Result` function must be converted
   explicitly (for example `try value.okOr(MissingValue)`), and a `Result` in an
   `Option` function with `.ok()`.
-* `main` may return `Result<(), E>` (**Unresolved:** spelling of the unit type,
-  see C4). An `Err` returned from `main` is printed to standard error and the
-  process exits with a non-zero status.
+* `main` may return `Result<(), E>`, also written `Result<void, E>` (C4). An
+  `Err` returned from `main` is printed to standard error and the process
+  exits with a non-zero status.
 
 **Exceptional behaviour.** `try` never traps. On failure it performs an
 ordinary early return: local values are destroyed as on any `return`, and no
@@ -140,30 +148,40 @@ warning, as in Rust's `#[must_use]`.
 ## 2. Traps (Normative v0.1)
 
 A trap is raised when a program violates a language-level precondition. In
-v0.1 the trapping conditions are:
+v0.1 the trapping conditions, by kind, are:
 
-* integer overflow in arithmetic, negation and conversions;
-* integer division or remainder by zero, and signed minimum divided by −1;
-* shifts by an amount that is negative or not smaller than the bit width of the type;
-* float-to-integer conversion of NaN or out-of-range values;
-* char-to-integer conversion of a value that does not fit.
+| Kind | Condition |
+|---|---|
+| `integer overflow` | An arithmetic result or a negation outside the range of the type, and the signed minimum divided by −1 with `/` or `%` |
+| `division by zero` | Integer division by zero |
+| `remainder by zero` | Integer remainder by zero |
+| `shift amount out of range` | A shift by an amount that is negative or not smaller than the bit width of the type |
+| `conversion out of range` | An `as` conversion of a value that the target type cannot represent: integer to integer, floating-point to integer (NaN included) and `char` to integer |
 
 When a trap occurs:
 
-1. a message identifying the kind of trap is written to standard error;
-2. the process terminates with a non-zero exit status;
-3. no further Pinguer code runs: there is no unwinding and no recovery.
+1. buffered standard output is flushed;
+2. a line `trap: <kind>` is written to standard error, followed by
+   ` at <file>:<line>:<column>` when the compiler provides the location of
+   the trapping operation: `trap: integer overflow at main.pgr:3:9`;
+3. the process terminates with exit status 101;
+4. no further Pinguer code runs: there is no unwinding and no recovery.
 
-A trap never results in undefined behaviour, and the compiler must not
-optimize on the assumption that a trapping condition cannot occur in a way
-that changes observable behaviour before the trap.
+If flushing standard output fails, the trap is still reported, with
+status 101. A trap never results in undefined behaviour, and the compiler
+must not optimize on the assumption that a trapping condition cannot occur
+in a way that changes observable behaviour before the trap.
 
-**Unresolved:**
+Exit status 101 is the status of Rust's panics and does not collide with
+the statuses above 128 that shells report for signals.
 
-* the exact exit status (candidates: 101 like Rust panics, or 134 / abort);
-* whether the message includes the source location (desirable; requires
-  embedding location tables in the executable);
-* whether stack traces are printed in debug builds.
+Every v0.1 trap carries its location, which is that of the trapping
+operation: the operator of a binary operation, compound assignment
+(`+=`) or negation, and the start of an `as` conversion. The file is
+named as it was given to the compiler, and lines and columns count from
+1, columns in characters.
+
+**Unresolved:** whether stack traces are printed in debug builds.
 
 ### 2.1 Future trapping operations (Proposal)
 

@@ -24,11 +24,11 @@ Implementation columns: **Yes** implemented and tested · **·** not started ·
 | UTF-8 source, comments, identifiers, literals | Normative | v0.1 | [LEXICAL_STRUCTURE](LEXICAL_STRUCTURE.md) | 0009 | Yes | — | — | — |
 | Newline-terminated statements | Normative | v0.1 | [LANGUAGE_SPECIFICATION §4](LANGUAGE_SPECIFICATION.md#4-statements-and-termination-normative-v01) | 0005 | Yes | Yes | — | — |
 | Leading `.` continues a line | Normative | v0.1 | [OPERATORS §8](OPERATORS.md#8-line-continuation) | 0014 | Yes | Yes | — | — |
-| `let`, `var`, `const`, functions, `if`, `while`, `break`, `continue`, `return` | Normative | v0.1 | [LANGUAGE_SPECIFICATION](LANGUAGE_SPECIFICATION.md) | — | Yes | Yes | · | · |
-| Primitive types `bool`, `i8`–`i64`, `u8`–`u64`, `int`, `f32`, `f64`, `char`, `string` | Normative | v0.1 | [TYPE_SYSTEM §2](TYPE_SYSTEM.md#2-primitive-types) | — | — | — | · | · |
-| v0.1 operators and `as` | Normative | v0.1 | [OPERATORS](OPERATORS.md) | 0007 | Yes | Yes | · | · |
-| Traps | Normative | v0.1 | [ERROR_HANDLING §2](ERROR_HANDLING.md#2-traps-normative-v01) | 0007 | — | — | — | · |
-| `import std.io`; `io.print`, `io.println` | Normative | v0.1 | [STANDARD_LIBRARY §2](STANDARD_LIBRARY.md#2-the-v01-standard-library-normative-v01) | — | Yes | Yes | · | · |
+| `let`, `var`, `const`, functions, `if`, `while`, `break`, `continue`, `return` | Normative | v0.1 | [LANGUAGE_SPECIFICATION](LANGUAGE_SPECIFICATION.md) | — | Yes | Yes | Yes | Yes |
+| Primitive types `bool`, `i8`–`i64`, `u8`–`u64`, `int`, `f32`, `f64`, `char`, `string` | Normative | v0.1 | [TYPE_SYSTEM §2](TYPE_SYSTEM.md#2-primitive-types) | — | — | — | Yes | Yes |
+| v0.1 operators and `as` | Normative | v0.1 | [OPERATORS](OPERATORS.md) | 0007 | Yes | Yes | Yes | Yes |
+| Traps (in the Types column: detection in constant evaluation, [ADR-0033](../docs/adr/0033-constant-evaluation.md); in the PIR column: checks in compiled programs, [ADR-0038](../docs/adr/0038-pir.md)) | Normative | v0.1 | [ERROR_HANDLING §2](ERROR_HANDLING.md#2-traps-normative-v01) | 0007 | — | — | Yes | Yes |
+| `import std.io`; `io.print`, `io.println` | Normative | v0.1 | [STANDARD_LIBRARY §2](STANDARD_LIBRARY.md#2-the-v01-standard-library-normative-v01) | — | Yes | Yes | Yes | Yes |
 | `i128`, `u128`, `byte` | Planned | v0.2 | [TYPE_SYSTEM §9](TYPE_SYSTEM.md#9-planned-type-constructors-and-types) | 0016 | — | — | · | · |
 | `**`, `**=` | Planned | v0.2 | [OPERATORS §3](OPERATORS.md#3-power--and--planned) | 0017 | Yes | · | · | · |
 | Structs, enums, methods | Planned | v0.2 | [OBJECT_MODEL](OBJECT_MODEL.md) | 0011 | Yes | · | · | · |
@@ -82,11 +82,12 @@ reserved keywords as reserved (`P2017`).
 ## 5. Pending decisions
 
 Each item has documented options and a recommendation; none is adopted yet.
+C4, `void` as a name of the unit type, and C5, `float` as an alias of
+`f64`, were adopted on 2026-12-01
+([TYPE_SYSTEM §2](TYPE_SYSTEM.md#2-primitive-types)).
 
 | # | Question | Recommendation | Where documented |
 |---|---|---|---|
-| C4 | Spell the unit type `void`? | Yes: `void` as the prelude name of `()` | [TYPE_SYSTEM §12](TYPE_SYSTEM.md#12-unresolved-questions) |
-| C5 | `float` as an alias of `f64`? | Yes, like `int` | [TYPE_SYSTEM §12](TYPE_SYSTEM.md#12-unresolved-questions) |
 | C6 | String interpolation syntax | `"${expr}"`; must be decided **before v0.1.0** | [LEXICAL_STRUCTURE §5.5](LEXICAL_STRUCTURE.md#55-string-literals), [ADR-0025](../docs/adr/0025-string-interpolation-syntax.md) |
 | C7 | Closure syntax `x => expr` | Yes | [FUNCTIONAL_PROGRAMMING §2](FUNCTIONAL_PROGRAMMING.md#2-closures-unresolved) |
 | C9 | Prelude with `print`, `println`, `assert`, `panic` | Yes, from v0.1 | [STANDARD_LIBRARY §1](STANDARD_LIBRARY.md#1-layering-and-prelude) |

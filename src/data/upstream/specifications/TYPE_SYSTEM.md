@@ -2,7 +2,8 @@
 
 Status: sections 1–8 are **Normative (v0.1)**; section 9 onwards contains
 **Planned**, **Proposal** and **Unresolved** items, each marked.
-Implementation: not started.
+Implementation: sections 1–8 are checked by semantic analysis
+(`compiler/semantic`); code generation is not started.
 
 Pinguer is statically typed: every expression has a type known at compile
 time, and programs with type errors are rejected before code generation.
@@ -28,17 +29,23 @@ time, and programs with type errors are rejected before code generation.
 | `u8`, `u16`, `u32`, `u64` | unsigned integers | 1, 2, 4, 8 bytes |
 | `int` | alias for `i64` | 8 bytes |
 | `f32`, `f64` | IEEE 754 binary32 and binary64 | 4, 8 bytes |
+| `float` | alias for `f64` | 8 bytes |
 | `char` | a Unicode scalar value (U+0000–U+D7FF, U+E000–U+10FFFF) | 4 bytes |
 | `string` | an immutable sequence of UTF-8 encoded text | see [ABI.md](ABI.md) |
-| `()` | the unit type, with the single value `()` | 0 bytes |
+| `()`, `void` | the unit type, with the single value `()` | 0 bytes |
 
 * `int` is a type alias, not a distinct type: `int` and `i64` are
   interchangeable. `int` is 64 bits on every platform, independent of pointer
   width, so that program behaviour does not depend on the target.
+* `void` is likewise a second name of the unit type (C4, §12): `-> void` and
+  `-> ()` mean the same, and both are rarely written, since a function
+  without `->` returns `()`. Like `int`, it is an identifier in the type
+  namespace, not a keyword; the value is still written `()`.
 * Pointer-sized integers (`isize`, `usize`) are a **Proposal**; they become
   necessary with arrays and indexing.
-* There is currently no `float` alias; floating-point code names its
-  precision. Adding `float` as an alias of `f64` is pending (C5, §12).
+* `float` is an alias for `f64` (C5, §12), as `int` is for `i64`: code
+  that depends on the precision names `f32` or `f64`. Messages name the
+  type `f64`.
 
 ### Strings
 
@@ -144,7 +151,8 @@ computes the remainder of truncated division, with the sign of the dividend
 * `==` and `!=` are defined for two operands of the same type among `bool`,
   integer, floating-point, `char` and `string`.
 * `<`, `<=`, `>`, `>=` are defined for two operands of the same integer,
-  floating-point or `char` type. `char` compares scalar values.
+  floating-point or `char` type. `char` compares scalar values. They are not
+  defined for `string` in v0.1 (§12, question 3).
 * Floating-point comparison follows IEEE 754: NaN is unequal to every value,
   including itself, and every ordered comparison with NaN is `false`.
 * Comparison produces `bool`.
@@ -173,14 +181,14 @@ All conversions are explicit, written `expr as T`. The `as` operator is
 | `f32` → `f64` | Exact. |
 | `f64` → `f32` | Rounded to nearest (ties to even); values beyond the `f32` range become infinities. |
 | `char` → integer | The scalar value. Traps if it does not fit in `T` (for example `'é' as u8` is valid; `'🐧' as u8` traps). |
-| `T` → `T` | Identity. |
+| `T` → `T` | Identity, for every type: `bool`, `char`, `string` and `()` included. |
 
 All other conversions are compile-time errors, including:
 
 * integer → `char`, because not every integer is a scalar value
   (**Proposal:** `char.fromU32(n) -> Option<char>`);
 * `bool` → integer and integer → `bool`;
-* any conversion to or from `string`.
+* any conversion between `string` and another type.
 
 When the operand is a constant expression, a conversion that would trap is a
 compile-time error.
@@ -240,12 +248,15 @@ follow the usefulness-based approach used by Rust and OCaml. See
 2. Should integer literals without context default to `int` everywhere, or
    should ambiguity be an error in some positions?
 3. Should `string` ordering (`<`) be defined, and if so by bytes or by scalar
-   values? (For UTF-8 these orders coincide.)
+   values? (For UTF-8 these orders coincide.) *Decided for v0.1 on
+   2026-12-01:* it is not defined (§6.3); the question remains open for
+   later versions.
 4. Naming and spelling of the never type.
 5. Whether to add implicit widening for literals only (already covered) or
    also for values in specific safe cases (currently: no).
 6. **C4 — `void`.** Should the unit type `()` be spelled `void`?
-   *Recommendation:* yes. `void` becomes the prelude name of the unit type
+   *Adopted on 2026-12-01* (§2). The recommendation was: `void` becomes the
+   prelude name of the unit type
    (an identifier, like `int`, not a keyword), and `()` remains only as the
    value in the rare generic case (`Ok(())`). Unlike C's `void`, it is a real
    zero-sized type usable in generics (`Result<void, Error>`), as Swift's
@@ -253,6 +264,7 @@ follow the usefulness-based approach used by Rust and OCaml. See
    (`-> ()` is valid but redundant); adding the name `void` does not change
    the meaning of any existing program.
 7. **C5 — `float`.** Should `float` be an alias of `f64`?
-   *Recommendation:* yes, for consistency with `int` = `i64`. The cost is that
+   *Adopted on 2026-12-01* (§2). The recommendation was: yes, for
+   consistency with `int` = `i64`. The cost is that
    code using `float` does not state its precision; `f32` remains available
    where precision matters. *Consequence:* a prelude name; no lexer change.

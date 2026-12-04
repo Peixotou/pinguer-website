@@ -3,7 +3,11 @@
 Status: section 2 is **Normative (v0.1)**; section 3 is **Planned**
 ([ADR-0021](../docs/adr/0021-fundamental-library-functions.md)); the rest is
 **Proposal** or **Unresolved** as marked.
-Implementation: not started.
+Implementation: calls of `io.print` and `io.println` are checked by semantic
+analysis, and the runtime implements their output, the representations,
+buffering and write errors of section 2
+([ADR-0036](../docs/adr/0036-runtime-architecture.md)); programs cannot call
+it until code generation exists.
 
 ## 1. Layering and prelude
 
@@ -61,15 +65,31 @@ v0.1 provides a single module.
   * `bool`: `true` or `false`;
   * integers: decimal, with a leading `-` for negative values;
   * `char` and `string`: the UTF-8 encoding of the text, unmodified;
-  * floating-point: the shortest decimal representation that converts back to
-    the same value, using `inf`, `-inf` and `NaN` for special values, and
-    always containing a `.` or exponent for finite values (`1.0`, not `1`).
-    **Unresolved:** exact exponent formatting thresholds.
+  * floating-point: the shortest decimal digits that convert back to the
+    same value of the printed type (an `f32` is not widened to `f64`
+    first), with a leading `-` for negative values, negative zero included
+    (`-0.0`), and `inf`, `-inf` and `NaN` for the special values. Let *e* be
+    the decimal exponent of the first significant digit (0 for zero):
+    * when −4 ≤ *e* ≤ 15, the value is written in positional notation and
+      always contains a `.`: `1.0`, `0.0001`, `1234.5`,
+      `1000000000000000.0`;
+    * otherwise, the significant digits are written with a `.` after the
+      first one when there are several, followed by `e` and the exponent,
+      which has a `-` only when negative and no leading zeros: `1e16`,
+      `1.5e-7`, `-2.5e300`.
+
+    The representation does not depend on the platform or on locale
+    settings.
 * Output is buffered; buffers are flushed when the program ends normally and
   before a trap message is written.
-* A write error (for example a closed pipe) terminates the program with a
-  non-zero exit status. **Unresolved:** whether this is a trap or a distinct
-  error path.
+* A write error (for example a closed pipe or a full disk) is not a trap:
+  the program violated no rule of the language. The line
+  `error: writing to standard output failed: <reason>` is written to
+  standard error, where `<reason>` describes the error in English, such as
+  `broken pipe`, and the process terminates with exit status 74 (`EX_IOERR`
+  in the BSD `sysexits.h` convention). No further Pinguer code runs. On
+  Unix-like systems, writing to a closed pipe is such an error rather than
+  a termination by the `SIGPIPE` signal.
 
 ## 3. Fundamental functions (Planned)
 

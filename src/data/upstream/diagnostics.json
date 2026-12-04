@@ -1,0 +1,464 @@
+[
+  {
+    "code": "P0001",
+    "name": "CANNOT_READ_FILE",
+    "summary": "source file could not be read",
+    "description": "A source file could not be read from disk."
+  },
+  {
+    "code": "P0002",
+    "name": "INVALID_UTF8",
+    "summary": "source file is not valid UTF-8",
+    "description": "A source file is not valid UTF-8."
+  },
+  {
+    "code": "P0003",
+    "name": "FILE_TOO_LARGE",
+    "summary": "source file exceeds the maximum supported size",
+    "description": "A source file exceeds the maximum supported size."
+  },
+  {
+    "code": "P0004",
+    "name": "DIAGNOSTICS_SUPPRESSED",
+    "summary": "further diagnostics suppressed after reaching the limit",
+    "description": "The diagnostic limit was reached; further diagnostics were counted but not reported."
+  },
+  {
+    "code": "P1001",
+    "name": "UNKNOWN_CHARACTER",
+    "summary": "character not valid in this position",
+    "description": "A character that cannot start any token."
+  },
+  {
+    "code": "P1002",
+    "name": "UNTERMINATED_STRING",
+    "summary": "unterminated string literal",
+    "description": "A string literal without a closing quote on the same line."
+  },
+  {
+    "code": "P1003",
+    "name": "UNTERMINATED_BLOCK_COMMENT",
+    "summary": "unterminated block comment",
+    "description": "A block comment without a matching `*/`."
+  },
+  {
+    "code": "P1004",
+    "name": "UNTERMINATED_CHAR",
+    "summary": "unterminated character literal",
+    "description": "A character literal without a closing quote."
+  },
+  {
+    "code": "P1005",
+    "name": "INVALID_ESCAPE",
+    "summary": "invalid escape sequence",
+    "description": "An escape sequence that is not defined by the language."
+  },
+  {
+    "code": "P1006",
+    "name": "INVALID_NUMBER",
+    "summary": "malformed numeric literal",
+    "description": "A numeric literal with malformed digits, separators or exponent."
+  },
+  {
+    "code": "P1007",
+    "name": "LEADING_ZERO",
+    "summary": "decimal literal with a leading zero",
+    "description": "A decimal literal with a redundant leading zero."
+  },
+  {
+    "code": "P1008",
+    "name": "INVALID_CHAR_LITERAL",
+    "summary": "character literal must contain exactly one character",
+    "description": "A character literal that does not contain exactly one character."
+  },
+  {
+    "code": "P1009",
+    "name": "BIDI_CONTROL_CHARACTER",
+    "summary": "bidirectional formatting character in source",
+    "description": "A Unicode bidirectional formatting character in source text."
+  },
+  {
+    "code": "P1010",
+    "name": "LONE_CARRIAGE_RETURN",
+    "summary": "carriage return not followed by a line feed",
+    "description": "A carriage return that is not followed by a line feed."
+  },
+  {
+    "code": "P1011",
+    "name": "NON_ASCII_IDENTIFIER",
+    "summary": "non-ASCII identifiers are not supported",
+    "description": "An identifier containing non-ASCII characters."
+  },
+  {
+    "code": "P1012",
+    "name": "FORBIDDEN_CONTROL_CHARACTER",
+    "summary": "control character or Unicode line separator in source",
+    "description": "A control character other than tab and line breaks, or U+2028 or U+2029, written directly in source text."
+  },
+  {
+    "code": "P2001",
+    "name": "EXPECTED_ITEM",
+    "summary": "expected `import`, `func` or `const`",
+    "description": "A token that cannot start a top-level item."
+  },
+  {
+    "code": "P2002",
+    "name": "EXPECTED_IDENTIFIER",
+    "summary": "expected identifier",
+    "description": "A token other than an identifier where a name is required."
+  },
+  {
+    "code": "P2003",
+    "name": "MISSING_SEPARATOR",
+    "summary": "expected a line break or `;`",
+    "description": "Two items or statements on one line without `;` between them."
+  },
+  {
+    "code": "P2004",
+    "name": "EXPECTED_EXPRESSION",
+    "summary": "expected expression",
+    "description": "A token that cannot start an expression where one is required."
+  },
+  {
+    "code": "P2005",
+    "name": "EXPECTED_TOKEN",
+    "summary": "expected a different token",
+    "description": "A specific token, such as `=` or `)`, is missing."
+  },
+  {
+    "code": "P2006",
+    "name": "MISSING_INITIALIZER",
+    "summary": "declaration without an initializer",
+    "description": "A `let`, `var` or `const` declaration without `=` and a value."
+  },
+  {
+    "code": "P2007",
+    "name": "EXPECTED_TYPE",
+    "summary": "expected type",
+    "description": "A token that cannot start a type where one is required."
+  },
+  {
+    "code": "P2008",
+    "name": "UNCLOSED_DELIMITER",
+    "summary": "unclosed delimiter",
+    "description": "An opening delimiter whose closing delimiter is missing."
+  },
+  {
+    "code": "P2009",
+    "name": "CHAINED_COMPARISON",
+    "summary": "comparison operators cannot be chained",
+    "description": "A comparison operator applied to the result of another, such as `a < b < c`."
+  },
+  {
+    "code": "P2010",
+    "name": "UNSUPPORTED_SYNTAX",
+    "summary": "syntax not supported in this version",
+    "description": "Syntax of a planned feature, such as `**` or `[`, which v0.1 does not support."
+  },
+  {
+    "code": "P2011",
+    "name": "MISSING_PARAMETER_TYPE",
+    "summary": "parameter without a type",
+    "description": "A function parameter without `: Type`."
+  },
+  {
+    "code": "P2012",
+    "name": "EXPRESSION_STATEMENT",
+    "summary": "expression cannot be used as a statement",
+    "description": "A prefix, binary or `as` expression used as a statement."
+  },
+  {
+    "code": "P2013",
+    "name": "INVALID_ASSIGNMENT_TARGET",
+    "summary": "invalid assignment target",
+    "description": "An assignment whose target is not a variable name."
+  },
+  {
+    "code": "P2014",
+    "name": "BRACE_ON_NEXT_LINE",
+    "summary": "`{` on the next line",
+    "description": "A `{` on the line after the construct it belongs to."
+  },
+  {
+    "code": "P2015",
+    "name": "ELSE_ON_NEXT_LINE",
+    "summary": "`else` on the next line",
+    "description": "An `else` on the line after the `}` of its `if`."
+  },
+  {
+    "code": "P2016",
+    "name": "UNEXPECTED_CLOSING_DELIMITER",
+    "summary": "closing delimiter without an opening one",
+    "description": "A closing delimiter without a matching opening one."
+  },
+  {
+    "code": "P2017",
+    "name": "RESERVED_KEYWORD",
+    "summary": "keyword reserved for a future version",
+    "description": "A keyword reserved for a later version, such as `for` or `struct`."
+  },
+  {
+    "code": "P2018",
+    "name": "MISPLACED_DECLARATION",
+    "summary": "declaration not allowed here",
+    "description": "A declaration where it is not allowed, such as `func` inside a block or `let` at the top level."
+  },
+  {
+    "code": "P2019",
+    "name": "NESTING_TOO_DEEP",
+    "summary": "nesting exceeds the parser's limit",
+    "description": "Constructs nested deeper than the parser's limit."
+  },
+  {
+    "code": "P2020",
+    "name": "TOO_MANY_NODES",
+    "summary": "file has more syntax tree nodes than can be numbered",
+    "description": "A file with more syntax tree nodes than node IDs exist."
+  },
+  {
+    "code": "P3001",
+    "name": "DUPLICATE_DECLARATION",
+    "summary": "name declared more than once in the same scope",
+    "description": "A name declared twice in the same scope."
+  },
+  {
+    "code": "P3002",
+    "name": "UNKNOWN_MODULE",
+    "summary": "unknown module",
+    "description": "An import of a module that the standard library does not have."
+  },
+  {
+    "code": "P3003",
+    "name": "UNKNOWN_TYPE",
+    "summary": "unknown type",
+    "description": "A type name that denotes no type."
+  },
+  {
+    "code": "P3004",
+    "name": "UNDEFINED_NAME",
+    "summary": "undefined name",
+    "description": "A name that no visible declaration declares."
+  },
+  {
+    "code": "P3005",
+    "name": "UNKNOWN_MEMBER",
+    "summary": "unknown module member",
+    "description": "A member that the module does not have."
+  },
+  {
+    "code": "P3006",
+    "name": "NOT_A_MODULE",
+    "summary": "member access on something that is not a module",
+    "description": "`.` applied to something other than a module name."
+  },
+  {
+    "code": "P3007",
+    "name": "MODULE_AS_VALUE",
+    "summary": "module used as a value",
+    "description": "A module name used as a value."
+  },
+  {
+    "code": "P3008",
+    "name": "FUNCTION_AS_VALUE",
+    "summary": "function used as a value",
+    "description": "A function name used as a value instead of being called."
+  },
+  {
+    "code": "P3009",
+    "name": "MISSING_MAIN",
+    "summary": "program without a `main` function",
+    "description": "A program without a function named `main`."
+  },
+  {
+    "code": "P4001",
+    "name": "TYPE_MISMATCH",
+    "summary": "mismatched types",
+    "description": "An expression whose type is not the one its context requires."
+  },
+  {
+    "code": "P4002",
+    "name": "LITERAL_OUT_OF_RANGE",
+    "summary": "integer literal out of range",
+    "description": "An integer literal outside the range of its type."
+  },
+  {
+    "code": "P4003",
+    "name": "LITERAL_KIND_MISMATCH",
+    "summary": "literal of the wrong kind for its type",
+    "description": "An integer literal where a floating-point type is expected, or the reverse."
+  },
+  {
+    "code": "P4004",
+    "name": "FLOAT_LITERAL_OUT_OF_RANGE",
+    "summary": "floating-point literal out of range",
+    "description": "A floating-point literal that rounds to infinity in its type."
+  },
+  {
+    "code": "P4005",
+    "name": "INVALID_OPERANDS",
+    "summary": "operator not defined for its operand type",
+    "description": "A binary operator applied to operands of a type it is not defined for."
+  },
+  {
+    "code": "P4006",
+    "name": "INVALID_OPERAND",
+    "summary": "prefix operator not defined for its operand type",
+    "description": "A prefix operator applied to an operand of a type it is not defined for, such as `-` on an unsigned integer."
+  },
+  {
+    "code": "P4007",
+    "name": "INVALID_CONVERSION",
+    "summary": "conversion not allowed",
+    "description": "An `as` conversion between types it does not convert."
+  },
+  {
+    "code": "P4008",
+    "name": "NOT_CALLABLE",
+    "summary": "only functions can be called",
+    "description": "A call of something that is not a function."
+  },
+  {
+    "code": "P4009",
+    "name": "WRONG_ARGUMENT_COUNT",
+    "summary": "wrong number of arguments",
+    "description": "A call with more or fewer arguments than the function has parameters."
+  },
+  {
+    "code": "P4010",
+    "name": "NOT_PRINTABLE",
+    "summary": "value cannot be printed",
+    "description": "An argument of `io.print` or `io.println` of a type that cannot be printed."
+  },
+  {
+    "code": "P4011",
+    "name": "NOT_A_CALL",
+    "summary": "expression statement that is not a call",
+    "description": "An expression statement that is not a call, such as a name alone."
+  },
+  {
+    "code": "P4012",
+    "name": "ASSIGNMENT_TO_IMMUTABLE",
+    "summary": "assignment to an immutable binding",
+    "description": "An assignment to something other than a `var` binding."
+  },
+  {
+    "code": "P4013",
+    "name": "MISSING_RETURN_VALUE",
+    "summary": "`return` without a value",
+    "description": "`return` without a value in a function whose return type is not `()`."
+  },
+  {
+    "code": "P4014",
+    "name": "BREAK_OUTSIDE_LOOP",
+    "summary": "`break` outside of a loop",
+    "description": "`break` outside of a loop."
+  },
+  {
+    "code": "P4015",
+    "name": "CONTINUE_OUTSIDE_LOOP",
+    "summary": "`continue` outside of a loop",
+    "description": "`continue` outside of a loop."
+  },
+  {
+    "code": "P4016",
+    "name": "MISSING_RETURN",
+    "summary": "function can end without returning a value",
+    "description": "A function with a return type whose body can complete without a `return`."
+  },
+  {
+    "code": "P4017",
+    "name": "INVALID_MAIN_SIGNATURE",
+    "summary": "`main` with parameters or a return value",
+    "description": "A `main` function with parameters or a return type other than `()`."
+  },
+  {
+    "code": "P4018",
+    "name": "CONSTANT_CYCLE",
+    "summary": "constant defined in terms of itself",
+    "description": "A constant whose value depends on itself, directly or through other constants."
+  },
+  {
+    "code": "P4019",
+    "name": "NOT_CONSTANT",
+    "summary": "constant initializer that is not a constant expression",
+    "description": "A call, or a reference to a binding that is not a constant, in the initializer of a constant."
+  },
+  {
+    "code": "P4020",
+    "name": "ARITHMETIC_OVERFLOW",
+    "summary": "integer overflow at compile time",
+    "description": "An integer operation of constant operands whose result is outside the range of its type."
+  },
+  {
+    "code": "P4021",
+    "name": "DIVISION_BY_ZERO",
+    "summary": "integer division by zero at compile time",
+    "description": "An integer division or remainder of constant operands by zero."
+  },
+  {
+    "code": "P4022",
+    "name": "SHIFT_OUT_OF_RANGE",
+    "summary": "shift amount out of range at compile time",
+    "description": "A shift of constant operands by an amount that is negative or not smaller than the width of the type."
+  },
+  {
+    "code": "P4023",
+    "name": "CONVERSION_OUT_OF_RANGE",
+    "summary": "conversion of a value out of the target type's range",
+    "description": "An `as` conversion of a constant value that the target type cannot represent, such as `256 as u8` or a NaN converted to an integer."
+  },
+  {
+    "code": "P6001",
+    "name": "UNSUPPORTED_HOST",
+    "summary": "the compiler's platform is not a supported target",
+    "description": "The compiler runs on a platform that is not one of its targets."
+  },
+  {
+    "code": "P6002",
+    "name": "NO_CLANG",
+    "summary": "no usable `clang` was found",
+    "description": "The search for `clang` found no usable one."
+  },
+  {
+    "code": "P6003",
+    "name": "CLANG_NOT_STARTED",
+    "summary": "`clang` could not be started",
+    "description": "The `clang` named on the command line or by `PINGUER_CLANG` could not be started, or the `clang` that was chosen could not be started to build the program."
+  },
+  {
+    "code": "P6004",
+    "name": "CLANG_UNSUPPORTED",
+    "summary": "unsupported `clang` version",
+    "description": "The `clang` named on the command line or by `PINGUER_CLANG` has an unsupported or unrecognized version."
+  },
+  {
+    "code": "P6005",
+    "name": "CLANG_FAILED",
+    "summary": "`clang` failed to compile or link the program",
+    "description": "`clang` or the linker it runs reported an error."
+  },
+  {
+    "code": "P6006",
+    "name": "RUNTIME_NOT_FOUND",
+    "summary": "runtime library not found",
+    "description": "The runtime library is not where the compiler looks for it."
+  },
+  {
+    "code": "P6007",
+    "name": "BUILD_FILE_ERROR",
+    "summary": "a file of the build could not be written",
+    "description": "A file or directory of the build could not be created or written."
+  },
+  {
+    "code": "P6008",
+    "name": "INVALID_OUTPUT",
+    "summary": "invalid output path",
+    "description": "The executable cannot be written where the command line says, such as over the source file or a directory."
+  },
+  {
+    "code": "P6009",
+    "name": "PROGRAM_NOT_STARTED",
+    "summary": "the built program could not be started",
+    "description": "`pinguer run` built the program but could not start it."
+  }
+]
