@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { OnMount } from '@monaco-editor/react';
 import type * as Monaco from 'monaco-editor';
-import { Braces, Copy, Download, PanelRightClose, PanelRightOpen, RotateCcw, Settings2, Share2 } from 'lucide-react';
+import { Braces, Copy, Download, Layers, PanelRightClose, PanelRightOpen, RotateCcw, Settings2, Share2 } from 'lucide-react';
 import { registerPinguer } from '../lib/pinguer-language';
-import { unavailableReason } from '../lib/compiler';
+import { actionDescriptions, compilerActions, unavailableReason } from '../lib/compiler';
 import { runTerminalCommand, type TerminalEntry } from '../lib/terminal';
 import { encodeSnippet, snippetFromHash } from '../lib/share';
 import { search, type SearchItem } from '../lib/search';
@@ -41,7 +41,7 @@ export default function Playground({ hello, fibonacci, revision }: Props) {
   const [monacoReady, setMonacoReady] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [fontSize, setFontSize] = useState(14);
-  const [entries, setEntries] = useState<TerminalEntry[]>([{ text: 'Pinguer Playground · browser compiler not integrated. Type help for available commands.', kind: 'output' }]);
+  const [entries, setEntries] = useState<TerminalEntry[]>([{ text: 'Pinguer Playground · the compiler does not run in this browser. Type help for the commands.', kind: 'output' }]);
   const [terminalInput, setTerminalInput] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(0);
@@ -190,7 +190,8 @@ export default function Playground({ hello, fibonacci, revision }: Props) {
       <select className="examples-select" aria-label="Official examples" defaultValue="" onChange={event => { const choice = event.target.value; if (choice) { setCode(choice === 'hello' ? hello : fibonacci); setStatus('Loaded official ' + choice + ' example.'); event.target.value = ''; } }}>
         <option value="">Examples</option><option value="hello">Hello, Pinguer!</option><option value="fibonacci">Fibonacci</option>
       </select>
-      {(['Check', 'Tokens', 'AST', 'Run'] as const).map(label => <button key={label} type="button" className="tool-button" disabled title={label === 'Check' || label === 'Run' ? 'This operation is not implemented in the upstream compiler.' : 'The upstream CLI has this debug command, but no browser compiler is integrated.'}>{label}</button>)}
+      {compilerActions.map(action => <button key={action} type="button" className="tool-button" disabled title={`${actionDescriptions[action].command}: unavailable here. ${unavailableReason}`}>{actionDescriptions[action].label}</button>)}
+      <a className="tool-button" href="/explorer/" title="Recorded output of every compiler stage for the official examples"><Layers/>Explorer</a>
       <button className="tool-button" type="button" onClick={() => { setCode(hello); setStatus('Reset to the official Hello example.'); }} title="Reset to official example"><RotateCcw/>Reset</button>
       <button className="tool-button" type="button" onClick={() => void share()} title="Copy a private fragment link"><Share2/>Share</button>
       <div className="toolbar-spacer" />
