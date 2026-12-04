@@ -14,6 +14,7 @@ describe('compilation service protocol', () => {
     expect(serviceUrl('https://compiler.example/?token=x')).toBeNull();
     expect(serviceUrl('not a url')).toBeNull();
     expect(serviceUrl('https://compiler.example/api/')?.href).toBe('https://compiler.example/api/');
+    expect(serviceUrl('https://compiler.example/api')?.href).toBe('https://compiler.example/api/');
   });
 
   it('accepts only well-formed service information', () => {
@@ -67,5 +68,19 @@ describe('compilation service protocol', () => {
     expect(seen[0]?.init?.credentials).toBe('omit');
     expect(seen[0]?.init?.redirect).toBe('error');
     expect(JSON.parse(String(seen[0]?.init?.body))).toEqual({ action: 'check', source: 'func main() {}' });
+  });
+
+  it('fails on an error status, an oversized body and a service that does not answer', async () => {
+    const declared = parseInfo(info);
+    const request = { action: 'check' as const, source: '' };
+    const failing = new ServiceClient(new URL('https://compiler.example/'), (async () => new Response('busy', { status: 503 })) as typeof fetch);
+    await expect(failing.execute(request, declared)).rejects.toThrow(/answered 503/);
+    const huge = new ServiceClient(new URL('https://compiler.example/'), (async () => new Response('x'.repeat(serviceLimits.responseBytes + 1))) as typeof fetch);
+    await expect(huge.execute(request, declared)).rejects.toThrow(/oversized response/);
+    const silent = (async (_url: URL | RequestInfo, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+    })) as typeof fetch;
+    const slow = new ServiceClient(new URL('https://compiler.example/'), silent, 20);
+    await expect(slow.execute(request, declared)).rejects.toThrow(/aborted/);
   });
 });
