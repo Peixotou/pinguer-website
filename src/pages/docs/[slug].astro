@@ -25,7 +25,7 @@ const buildingGuide = renderMarkdown('docs/BUILDING.md', { headingOffset: 2, idP
   <p>Pinguer is <strong>0.1.0-dev, pre-alpha</strong>. The compiler checks programs and compiles v0.1 programs to native executables through LLVM: <code>pinguer build</code> writes an executable and <code>pinguer run</code> builds and runs one. There is <strong>no official release</strong> and there are no prebuilt binaries; build the compiler from source as described here.</p>
   <h2 id="prerequisites">Prerequisites <a class="heading-link" href="#prerequisites">#</a></h2>
   <ul>
-    <li><strong>Rust</strong>, stable, with <code>rustfmt</code> and <code>clippy</code>: the compiler uses Edition 2024 and <code>let</code> chains (Rust 1.88 or newer).</li>
+    <li><strong>Rust</strong>, stable, with <code>rustfmt</code> and <code>clippy</code>. The compiler uses Edition 2024 and <code>let</code> chains, stable since Rust 1.88; development and CI use the latest stable release, and no minimum version is tested or declared.</li>
     <li><strong>A platform C toolchain</strong>, which Rust needs to link the compiler: the Visual Studio Build Tools on Windows, <code>cc</code> on Linux, the Xcode Command Line Tools on macOS.</li>
     <li><strong>clang 16 or newer, or Apple clang 15 or newer</strong>, to build Pinguer programs (<a href="/specification/adr-0026-locating-and-invoking-clang/">ADR-0026</a>). These minimums are declared but not yet tested; CI uses newer versions.</li>
   </ul>

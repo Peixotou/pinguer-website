@@ -20,7 +20,7 @@ const headings = [
 ---
 <Docs title="CLI Reference" description="The commands of the pinguer compiler, their options, their output and their exit statuses." current="cli" sourcePath="docs/architecture/CLI.md" headings={headings}>
   <h2 id="commands">Commands <a class="heading-link" href="#commands">#</a></h2>
-  <p>Every command takes <code>--diagnostic-format human|json</code>. The <code>debug</code> commands are for compiler development; their output formats are not stable.</p>
+  <p><code>check</code>, <code>build</code>, <code>run</code> and the <code>debug</code> commands take <code>--diagnostic-format human|json</code>; <code>help</code> and <code>version</code> take no arguments. The <code>debug</code> commands are for compiler development; their output formats are not stable.</p>
   <dl class="command-list">
     {commands.map(command => <div><dt><code>{command.usage}</code></dt><dd>{command.does}</dd></div>)}
   </dl>
