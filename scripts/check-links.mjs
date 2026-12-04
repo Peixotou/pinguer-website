@@ -18,6 +18,7 @@ const walk = dir => {
   }
 };
 walk(dist);
+if (pages.length === 0) throw new Error(`No pages in ${dist}: the build is empty.`);
 
 const ids = new Map();
 const idsOf = file => {
