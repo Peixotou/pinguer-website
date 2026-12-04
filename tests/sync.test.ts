@@ -30,7 +30,9 @@ describe('documentation synchronization', () => {
   it('records figures consistent with the imported files', () => {
     const adrs = Object.keys(manifest.files).filter(file => /^docs\/adr\/\d{4}-[a-z0-9-]+\.md$/.test(file));
     expect(manifest.adrCount).toBe(adrs.length);
-    expect(manifest.commitCount).toBeGreaterThan(0);
+    // Each ADR was added by a commit of its own: a history cut short by a
+    // shallow fetch would count fewer commits than ADRs.
+    expect(manifest.commitCount).toBeGreaterThan(manifest.adrCount);
     expect(manifest.testFunctions).toBeGreaterThan(0);
     expect(manifest.compilerVersion).toMatch(/^\d+\.\d+\.\d+(-[a-z0-9.]+)?$/);
   });

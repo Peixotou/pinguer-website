@@ -23,9 +23,14 @@ try {
   }
   const head = execFileSync('git', ['-C', source, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   if (head !== revision) {
-    execFileSync('git', ['-C', source, 'fetch', '--depth=1', 'origin', revision], { stdio: 'pipe' });
+    // A full fetch: a shallow one would cut the history that the commit
+    // count is measured from, and make a developer's checkout shallow.
+    execFileSync('git', ['-C', source, 'fetch', 'origin', revision], { stdio: 'pipe' });
   }
   execFileSync('git', ['-C', source, 'cat-file', '-e', `${revision}^{commit}`]);
+  if (execFileSync('git', ['-C', source, 'rev-parse', '--is-shallow-repository'], { encoding: 'utf8' }).trim() === 'true') {
+    throw new Error('The compiler checkout is shallow: its history cannot be counted. Use a full clone.');
+  }
   const tracked = execFileSync('git', ['-C', source, 'ls-tree', '-r', '--name-only', revision], { encoding: 'utf8' }).trim().split(/\r?\n/);
   const selected = tracked.filter(trackedPath);
   // Figures of the revision, measured from its history and its sources.
