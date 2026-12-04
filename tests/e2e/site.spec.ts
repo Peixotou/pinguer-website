@@ -74,6 +74,39 @@ test('mobile playground switches panels and documentation stays reachable', asyn
   expect(width).toBeGreaterThan(350);
 });
 
+test('compiler explorer shows each recorded stage of the official examples', async ({ page }) => {
+  await page.goto('/explorer/');
+  await expect(page.getByRole('heading', { name: 'Compiler Explorer', level: 1 })).toBeVisible();
+  await expect(page.locator('.page-header .revision')).toContainText('Recorded Example Output');
+  const hello = page.locator('#panel-hello');
+  await expect(hello.locator('#hello-source')).toContainText('io.println("Hello, Pinguer!")');
+  const stages = hello.getByRole('tablist', { name: 'Stages of Hello, Pinguer!' });
+  for (const [tab, panel, text] of [
+    ['Tokens', '#hello-tokens', 'Keyword(Import)'],
+    ['AST', '#hello-ast', 'Func #1'],
+    ['PIR', '#hello-pir', 'print "Hello, Pinguer!"'],
+    ['LLVM IR', '#hello-llvm', 'define i32 @main()'],
+    ['Output', '#hello-run', 'Hello, Pinguer!']
+  ] as const) {
+    await stages.getByRole('tab', { name: tab, exact: true }).click();
+    await expect(hello.locator(panel)).toBeVisible();
+    await expect(hello.locator(panel)).toContainText(text);
+    await expect(hello.locator(panel)).toContainText('Recorded Example Output');
+    await expect(hello.locator('#hello-source')).toBeHidden();
+  }
+  await expect(hello.locator('#hello-run')).toContainText('pinguer run hello.pgr');
+  await page.getByRole('tab', { name: 'A type error' }).click();
+  await expect(hello).toBeHidden();
+  const error = page.locator('#panel-type-error');
+  await error.getByRole('tab', { name: 'Diagnostics', exact: true }).click();
+  await expect(error.locator('#type-error-check')).toContainText('error[P4001]: expected `bool`, found `i64`');
+  await expect(error.locator('#type-error-check')).toContainText('exit status 1');
+  const fibonacci = page.getByRole('tab', { name: 'Fibonacci' });
+  await fibonacci.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('tab', { name: 'Hello, Pinguer!' })).toHaveAttribute('aria-selected', 'true');
+});
+
 test('share link restores code from a private URL fragment', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/playground/');
