@@ -2,17 +2,26 @@
 import Base from '../layouts/Base.astro';
 import { compilerRevision, renderMarkdown, sourceText } from '../lib/content';
 const raw = sourceText('ROADMAP.md');
-const phases = [...raw.matchAll(/^### (Phase [^\n]+)\n([\s\S]*?)(?=^### |^## |$(?![\s\S]))/gm)].map(match => ({
-  title: match[1]!,
-  description: match[2]!.match(/^\* (.+)/m)?.[1] || '',
-  complete: /\(complete\)/i.test(match[1]!)
-}));
+const firstItem = (body: string) => body.match(/^\* (.+)/m)?.[1] || body.match(/^([A-Z][^\n]+)/m)?.[1] || '';
+const phases = [...raw.matchAll(/^### (Phase [^\n]+)\n([\s\S]*?)(?=^### |^## |$(?![\s\S]))/gm)].map(match => {
+  const complete = /\(complete\)/i.test(match[1]!);
+  // A phase carried out in parts lists them as `####` headings; a part is
+  // complete when it or its phase is marked complete.
+  const parts = [...match[2]!.matchAll(/^#### (Phase [^\n]+)\n([\s\S]*?)(?=^#### |$(?![\s\S]))/gm)].map(part => ({
+    title: part[1]!,
+    description: firstItem(part[2]!),
+    complete: complete || /\(complete\)/i.test(part[1]!)
+  }));
+  return { title: match[1]!, description: firstItem(match[2]!), complete, parts };
+});
 const rendered = renderMarkdown('ROADMAP.md');
 ---
 <Base title="Roadmap" description="The real, source-linked development roadmap for Pinguer 0.1.0 and beyond.">
-  <header class="page-header"><div class="container"><span class="eyebrow">Development</span><h1>Roadmap</h1><p>Phases are sourced from the compiler repository. Only Phase 01 is explicitly marked complete upstream; later work is shown without invented percentages.</p><p class="revision">Compiler revision <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/ROADMAP.md`}>{compilerRevision.slice(0, 12)}</a></p></div></header>
+  <header class="page-header"><div class="container"><span class="eyebrow">Development</span><h1>Roadmap</h1><p>Phases come from the compiler repository's roadmap at the synchronized revision. A phase is shown complete only when the roadmap marks it complete; no percentages are invented. Pinguer 0.1.0 has not been released: the compiler is 0.1.0-dev.</p><p class="revision">Compiler revision <a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/ROADMAP.md`}>{compilerRevision.slice(0, 12)}</a></p></div></header>
   <div class="container" style="padding-top:2rem;padding-bottom:5rem">
-    <ol class="roadmap-list">{phases.map(phase => <li><span class:list={{ 'status-pill': true, muted: !phase.complete }}>{phase.complete ? 'Complete' : 'Not marked complete'}</span><h2>{phase.title}</h2><p>{phase.description}</p></li>)}</ol>
+    <ol class="roadmap-list">{phases.map(phase => <li><span class:list={{ 'status-pill': true, muted: !phase.complete }}>{phase.complete ? 'Complete' : 'Not marked complete'}</span><h2>{phase.title}</h2><p>{phase.description}</p>
+      {phase.parts.length > 0 && <ol class="roadmap-parts">{phase.parts.map(part => <li><span class:list={{ 'status-pill': true, muted: !part.complete }}>{part.complete ? 'Complete' : 'Not marked complete'}</span><h3>{part.title}</h3><p>{part.description}</p></li>)}</ol>}
+    </li>)}</ol>
     <details><summary>Read the full upstream roadmap</summary><div class="prose" set:html={rendered.html} /></details>
   </div>
 </Base>
