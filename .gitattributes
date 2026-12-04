@@ -1,0 +1,6 @@
+# Keep LF line endings in the working tree on every platform: the imported
+# compiler documents are verified against SHA-256 hashes of their LF text.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
