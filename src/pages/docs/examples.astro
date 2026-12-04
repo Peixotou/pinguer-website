@@ -2,13 +2,25 @@
 import Docs from '../../layouts/Docs.astro';
 import hello from '../../data/upstream/examples/hello.pgr?raw';
 import fibonacci from '../../data/upstream/examples/fibonacci.pgr?raw';
+import recording from '../../data/recorded/examples.json';
 import { compilerRevision } from '../../lib/content';
+
+const run = (id: string) => recording.samples.find(sample => sample.id === id)!.outputs.find(output => output.stage === 'run')!;
+const examples = [
+  { id: 'hello', title: 'Hello, Pinguer!', file: 'hello.pgr', source: hello, output: run('hello') },
+  { id: 'fibonacci', title: 'Fibonacci', file: 'fibonacci.pgr', source: fibonacci, output: run('fibonacci') }
+];
+const label = `${recording.label} · ${recording.compiler} at ${recording.revision.slice(0, 7)} · ${recording.target} · ${recording.recordedAt.slice(0, 10)}`;
 ---
-<Docs title="Official Examples" description="Source files maintained in the Pinguer compiler repository. The compiler runs them; the Compiler Explorer shows their recorded output at every stage." current="examples" sourcePath="examples/README.md" headings={[{ id: 'hello', text: 'Hello, Pinguer!', level: 2 }, { id: 'fibonacci', text: 'Fibonacci', level: 2 }]}>
-  <h2 id="hello">Hello, Pinguer! <a class="heading-link" href="#hello">#</a></h2>
-  <p><a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/examples/hello.pgr`}>Upstream source</a> · <a href="/playground/">Open in Playground and select Examples → Hello</a>.</p>
-  <pre><code>{hello.trim()}</code></pre>
-  <h2 id="fibonacci">Fibonacci <a class="heading-link" href="#fibonacci">#</a></h2>
-  <p><a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/examples/fibonacci.pgr`}>Upstream source</a> · <a href="/playground/">Open in Playground and select Examples → Fibonacci</a>.</p>
-  <pre><code>{fibonacci.trim()}</code></pre>
+<Docs title="Official Examples" description="Source files maintained in the Pinguer compiler repository. The compiler runs them; the Compiler Explorer shows their recorded output at every stage." current="examples" sourcePath="examples/README.md" headings={examples.map(example => ({ id: example.id, text: example.title, level: 2 }))}>
+  {examples.map(example => <section aria-labelledby={example.id}>
+    <h2 id={example.id}>{example.title} <a class="heading-link" href={`#${example.id}`}>#</a></h2>
+    <p><a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/examples/${example.file}`}>Upstream source</a> · <a href={`/explorer/#${example.id}`}>Every compiler stage in the Compiler Explorer</a> · <a href="/playground/">Open in Playground and select Examples → {example.title}</a>.</p>
+    <pre><code>{example.source.trim()}</code></pre>
+    <div class="code-window recorded-output">
+      <div class="code-window-head"><span><code>{example.output.command}</code></span><span>exit status {example.output.status}</span></div>
+      <pre><code>{example.output.stdout}</code></pre>
+      <p class="explorer-label">{label}</p>
+    </div>
+  </section>)}
 </Docs>

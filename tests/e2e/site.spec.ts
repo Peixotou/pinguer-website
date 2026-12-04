@@ -134,6 +134,18 @@ test('compiler explorer shows each recorded stage of the official examples', asy
   await expect(page.getByRole('tab', { name: 'Hello, Pinguer!' })).toHaveAttribute('aria-selected', 'true');
 });
 
+test('examples show their recorded output and open in the explorer', async ({ page }) => {
+  await page.goto('/docs/examples/');
+  const fibonacci = page.locator('section', { has: page.locator('#fibonacci') });
+  await expect(fibonacci.locator('.recorded-output')).toContainText('pinguer run fibonacci.pgr');
+  await expect(fibonacci.locator('.recorded-output')).toContainText('20: 6765');
+  await expect(fibonacci.locator('.recorded-output')).toContainText('Recorded Example Output');
+  await fibonacci.getByRole('link', { name: 'Every compiler stage in the Compiler Explorer' }).click();
+  await expect(page).toHaveURL(/\/explorer\/#fibonacci$/);
+  await expect(page.getByRole('tab', { name: 'Fibonacci' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#fibonacci')).toBeVisible();
+});
+
 test('share link restores code from a private URL fragment', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/playground/');
