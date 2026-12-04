@@ -36,11 +36,11 @@ const text = (output: Output) => [output.stdout, output.stderr].filter(Boolean).
         <button type="button" role="tab" id={`${sample.id}-source-tab`} aria-controls={`${sample.id}-source`} aria-selected="true" tabindex="0">Source Code</button>
         {(sample.outputs as Output[]).map(output => <button type="button" role="tab" id={`${sample.id}-${output.stage}-tab`} aria-controls={`${sample.id}-${output.stage}`} aria-selected="false" tabindex="-1">{stageTitles[output.stage]}</button>)}
       </div>
-      <div class="code-window explorer-panel" id={`${sample.id}-source`} role="tabpanel" aria-labelledby={`${sample.id}-source-tab`}>
+      <div class="code-window explorer-panel" id={`${sample.id}-source`} role="tabpanel" tabindex="0" aria-labelledby={`${sample.id}-source-tab`}>
         <div class="code-window-head"><span>{sample.file}</span><span>Pinguer source</span></div>
         <pre><code set:html={highlightPinguer(sample.source)} /></pre>
       </div>
-      {(sample.outputs as Output[]).map(output => <div class="code-window explorer-panel" id={`${sample.id}-${output.stage}`} role="tabpanel" aria-labelledby={`${sample.id}-${output.stage}-tab`} hidden>
+      {(sample.outputs as Output[]).map(output => <div class="code-window explorer-panel" id={`${sample.id}-${output.stage}`} role="tabpanel" tabindex="0" aria-labelledby={`${sample.id}-${output.stage}-tab`} hidden>
         <div class="code-window-head"><span><code>{output.command}</code></span><span>exit status {output.status}</span></div>
         <p class="explorer-note">{stageNotes[output.stage]}</p>
         <pre><code>{text(output) || '(no output)'}</code></pre>
@@ -63,7 +63,9 @@ const text = (output: Output) => [output.stdout, output.stderr].filter(Boolean).
       }
     };
     // A link to `/explorer/#fibonacci` opens that example.
-    const linked = document.getElementById('sample-' + decodeURIComponent(location.hash.slice(1)));
+    let fragment = '';
+    try { fragment = decodeURIComponent(location.hash.slice(1)); } catch { /* A malformed fragment names no example. */ }
+    const linked = fragment ? document.getElementById('sample-' + fragment) : null;
     if (linked) {
       const samples = [...document.querySelectorAll<HTMLElement>('.explorer-samples > [role="tab"]')];
       activate(samples, linked);

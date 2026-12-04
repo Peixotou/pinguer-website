@@ -132,6 +132,22 @@ test('compiler explorer shows each recorded stage of the official examples', asy
   await fibonacci.focus();
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('tab', { name: 'Hello, Pinguer!' })).toHaveAttribute('aria-selected', 'true');
+  await expect(hello).toBeVisible();
+  const sourceTab = stages.getByRole('tab', { name: 'Source Code', exact: true });
+  await sourceTab.click();
+  await page.keyboard.press('End');
+  await expect(stages.getByRole('tab', { name: 'Output', exact: true })).toBeFocused();
+  await expect(hello.locator('#hello-run')).toBeVisible();
+  await page.keyboard.press('Home');
+  await expect(sourceTab).toHaveAttribute('aria-selected', 'true');
+  await expect(hello.locator('#hello-source')).toBeVisible();
+  await expect(hello.locator('#hello-source')).toHaveAttribute('tabindex', '0');
+});
+
+test('a malformed fragment leaves the explorer working', async ({ page }) => {
+  await page.goto('/explorer/#%');
+  await page.getByRole('tab', { name: 'Fibonacci' }).click();
+  await expect(page.locator('#fibonacci')).toBeVisible();
 });
 
 test('examples show their recorded output and open in the explorer', async ({ page }) => {
