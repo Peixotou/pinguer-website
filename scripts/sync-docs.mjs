@@ -27,6 +27,14 @@ try {
   execFileSync('git', ['-C', source, 'cat-file', '-e', `${revision}^{commit}`]);
   const tracked = execFileSync('git', ['-C', source, 'ls-tree', '-r', '--name-only', revision], { encoding: 'utf8' }).trim().split(/\r?\n/);
   const selected = tracked.filter(trackedPath);
+  // Figures of the revision, measured from its history and its sources.
+  const commitCount = Number(execFileSync('git', ['-C', source, 'rev-list', '--count', revision], { encoding: 'utf8' }).trim());
+  const adrCount = tracked.filter(path => /^docs\/adr\/\d{4}-[a-z0-9-]+\.md$/.test(path)).length;
+  const testFunctions = execFileSync('git', ['-C', source, 'grep', '-F', '-c', '#[test]', revision, '--', '*.rs'], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 })
+    .trim().split(/\r?\n/).reduce((sum, line) => sum + Number(line.slice(line.lastIndexOf(':') + 1)), 0);
+  for (const [name, value] of Object.entries({ commitCount, adrCount, testFunctions })) {
+    if (!Number.isInteger(value) || value < 1) throw new Error(`Could not measure ${name} of the revision.`);
+  }
   const required = ['README.md', 'ROADMAP.md', 'CHANGELOG.md', 'LICENSE', 'docs/BUILDING.md', 'specifications/LANGUAGE_SPECIFICATION.md', 'specifications/FEATURE_MATRIX.md', 'specifications/GRAMMAR.ebnf', 'specifications/TYPE_SYSTEM.md', 'examples/hello.pgr'];
   for (const path of required) if (!selected.includes(path)) throw new Error(`Required source missing: ${path}`);
   if (selected.length < required.length || selected.length > 100) throw new Error('Unexpected source document count.');
@@ -46,6 +54,9 @@ try {
     repository: upstream,
     revision,
     compilerVersion,
+    commitCount,
+    adrCount,
+    testFunctions,
     synchronizedAt: new Date().toISOString(),
     files,
     logoSha256: createHash('sha256').update(logo).digest('hex')
