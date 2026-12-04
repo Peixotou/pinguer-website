@@ -4,7 +4,7 @@ import hello from '../../data/upstream/examples/hello.pgr?raw';
 import fibonacci from '../../data/upstream/examples/fibonacci.pgr?raw';
 import { compilerRevision } from '../../lib/content';
 ---
-<Docs title="Official Examples" description="Source files maintained in the Pinguer compiler repository. They illustrate syntax but cannot yet be executed by this browser Playground." current="examples" sourcePath="examples/README.md" headings={[{ id: 'hello', text: 'Hello, Pinguer!', level: 2 }, { id: 'fibonacci', text: 'Fibonacci', level: 2 }]}>
+<Docs title="Official Examples" description="Source files maintained in the Pinguer compiler repository. The compiler runs them; the Compiler Explorer shows their recorded output at every stage." current="examples" sourcePath="examples/README.md" headings={[{ id: 'hello', text: 'Hello, Pinguer!', level: 2 }, { id: 'fibonacci', text: 'Fibonacci', level: 2 }]}>
   <h2 id="hello">Hello, Pinguer! <a class="heading-link" href="#hello">#</a></h2>
   <p><a href={`https://github.com/Peixotou/pinguer/blob/${compilerRevision}/examples/hello.pgr`}>Upstream source</a> · <a href="/playground/">Open in Playground and select Examples → Hello</a>.</p>
   <pre><code>{hello.trim()}</code></pre>

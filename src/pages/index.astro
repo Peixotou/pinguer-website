@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { compilerRevision } from '../lib/content';
+import manifest from '../data/upstream/manifest.json';
 import hello from '../data/upstream/examples/hello.pgr?raw';
 ---
 <Base title="Pinguer" description="Pinguer is a modern, statically typed, general-purpose programming language in development.">
@@ -29,9 +30,9 @@ import hello from '../data/upstream/examples/hello.pgr?raw';
     <div>
       <span class="eyebrow">The language, as specified</span>
       <h2 id="source-example">A small starting point.</h2>
-      <p>Pinguer's v0.1 specification defines explicit imports, functions, and a compact syntax. The compiler currently provides lexer and parser tooling; code generation and execution are still in development.</p>
-      <a href="/docs/getting-started/">Explore the documentation</a>
-      <p class="status-note">0.1.0-dev · Pre-alpha · <a href={`https://github.com/Peixotou/pinguer/tree/${compilerRevision}`}>Source revision {compilerRevision.slice(0, 7)}</a></p>
+      <p>Pinguer's v0.1 specification defines explicit imports, functions, and a compact syntax. The compiler checks programs and compiles them to native executables through LLVM; integer overflow and other run-time errors stop a program with a reported trap.</p>
+      <a href="/docs/getting-started/">Build the compiler and run this example</a>
+      <p class="status-note">0.1.0-dev · Pre-alpha · No release yet · <a href={`https://github.com/Peixotou/pinguer/tree/${compilerRevision}`}>Source revision {compilerRevision.slice(0, 7)}</a> · {manifest.adrCount} ADRs · {manifest.testFunctions} test functions</p>
     </div>
     <div class="code-window"><div class="code-window-head"><span>examples/hello.pgr</span><span>Official example</span></div><pre><code>{hello.trim()}</code></pre></div>
   </section>

@@ -13,8 +13,8 @@ const slug = Astro.params.slug!;
 const pages: Record<string, { title: string; description: string; path: string }> = {
   language: { title: 'Language Guide', description: 'The draft normative v0.1 language specification, with implementation tracked separately.', path: 'specifications/LANGUAGE_SPECIFICATION.md' },
   'standard-library': { title: 'Standard Library', description: 'The specified standard library and the current compiler implementation boundary.', path: 'specifications/STANDARD_LIBRARY.md' },
-  compiler: { title: 'Compiler Internals', description: 'Architecture of the Rust compiler, its implemented front end, and planned later phases.', path: 'docs/architecture/COMPILER_ARCHITECTURE.md' },
-  diagnostics: { title: 'Diagnostics', description: 'Compiler diagnostic conventions, formats, and code ranges.', path: 'docs/architecture/DIAGNOSTICS.md' }
+  compiler: { title: 'Compiler Internals', description: 'Architecture of the Rust compiler: the front end, PIR, LLVM code generation, the driver and the runtime.', path: 'docs/architecture/COMPILER_ARCHITECTURE.md' },
+  diagnostics: { title: 'Diagnostics', description: 'Compiler diagnostic conventions, formats and code ranges, and the messages of running programs.', path: 'docs/architecture/DIAGNOSTICS.md' }
 };
 const page = pages[slug];
 const rendered = page && renderMarkdown(page.path);
