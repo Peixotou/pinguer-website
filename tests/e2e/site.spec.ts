@@ -1,12 +1,28 @@
 import { expect, test } from '@playwright/test';
 
 test('all requested routes render real content', async ({ page }) => {
-  const routes = ['/', '/docs/', '/docs/getting-started/', '/docs/language/', '/docs/standard-library/', '/docs/compiler/', '/docs/diagnostics/', '/playground/', '/specification/', '/roadmap/', '/changelog/', '/contributing/', '/404'];
+  const routes = ['/', '/docs/', '/docs/getting-started/', '/docs/language/', '/docs/standard-library/', '/docs/decisions/', '/docs/cli/', '/docs/compiler/', '/docs/diagnostics/', '/docs/diagnostic-codes/', '/explorer/', '/playground/', '/specification/', '/specification/adr-0039-code-generation/', '/roadmap/', '/changelog/', '/contributing/', '/404'];
   for (const route of routes) {
     const response = await page.goto(route);
     if (route !== '/404') expect(response?.ok(), route).toBeTruthy();
     await expect(page.locator('main')).not.toBeEmpty();
   }
+});
+
+test('status pages state what the synchronized compiler does', async ({ page }) => {
+  await page.goto('/docs/getting-started/');
+  await expect(page.locator('main')).toContainText('clang 16 or newer, or Apple clang 15 or newer');
+  await expect(page.locator('main')).toContainText('no official release');
+  await expect(page.locator('main')).toContainText('Linux x86-64');
+  await page.goto('/roadmap/');
+  const part = (name: string) => page.locator('.roadmap-parts li', { hasText: name });
+  await expect(part('Phase 04A').locator('.status-pill')).toHaveText('Complete');
+  await expect(part('Phase 04B').locator('.status-pill')).toHaveText('Complete');
+  await expect(page.locator('.roadmap-list > li', { hasText: 'Phase 05' }).locator('.status-pill').first()).toHaveText('Not marked complete');
+  await expect(page.locator('.page-header')).toContainText('has not been released');
+  await page.goto('/docs/diagnostic-codes/#p6005');
+  await expect(page.locator('#p6005')).toBeInViewport();
+  await expect(page.locator('#p6005')).toContainText('failed to compile or link the program');
 });
 
 test('navigation, search, and theme work with the keyboard', async ({ page }) => {
@@ -29,8 +45,13 @@ test('playground uses real editor state, local persistence, terminal allowlist, 
   await page.goto('/playground/');
   await expect(page.locator('.monaco-editor')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.view-lines')).toContainText('Hello, Pinguer!');
-  await expect(page.getByRole('button', { name: 'Run', exact: true })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Tokens', exact: true })).toBeDisabled();
+  const toolbar = page.getByRole('toolbar', { name: 'Playground tools' });
+  for (const action of ['Check', 'Tokens', 'AST', 'PIR', 'LLVM IR', 'Build', 'Run']) {
+    const button = toolbar.getByRole('button', { name: action, exact: true });
+    await expect(button, action).toBeDisabled();
+    await expect(button, action).toHaveAttribute('title', /no WebAssembly backend/);
+  }
+  await expect(page.getByRole('link', { name: 'Explorer' })).toHaveAttribute('href', '/explorer/');
   await page.locator('.monaco-editor').click();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('func main() {}');
@@ -50,6 +71,12 @@ test('playground uses real editor state, local persistence, terminal allowlist, 
   await expect(page.locator('.wiki-content h2')).toHaveText('let');
   await expect(page.locator('.wiki-content')).toContainText('immutable local binding');
   await expect(page.locator('.wiki-content')).toContainText('Related topics');
+  await ping.fill('runtime traps');
+  await expect(page.locator('.wiki-content h2')).toHaveText('runtime traps');
+  await expect(page.locator('.wiki-content')).toContainText('exits with status 101');
+  await ping.fill('P6005');
+  await expect(page.locator('.wiki-content h2')).toHaveText('P6005');
+  await expect(page.locator('.wiki-content a', { hasText: 'Read the full source' })).toHaveAttribute('href', '/docs/diagnostic-codes/#p6005');
   await ping.fill('');
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByLabel('Contextual assistance').uncheck();
