@@ -20,6 +20,8 @@ test('status pages state what the synchronized compiler does', async ({ page }) 
   await expect(part('Phase 04B').locator('.status-pill')).toHaveText('Complete');
   await expect(page.locator('.roadmap-list > li', { hasText: 'Phase 05' }).locator('.status-pill').first()).toHaveText('Not marked complete');
   await expect(page.locator('.page-header')).toContainText('has not been released');
+  // An item that the roadmap wraps over several lines is shown whole.
+  await expect(page.locator('.roadmap-list > li', { hasText: 'Phase 01.5' }).locator('p').first()).toContainText('a diagnostic limit and streamed CLI output.');
   await page.goto('/docs/diagnostic-codes/#p6005');
   await expect(page.locator('#p6005')).toBeInViewport();
   await expect(page.locator('#p6005')).toContainText('failed to compile or link the program');
