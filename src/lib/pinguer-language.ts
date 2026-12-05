@@ -1,4 +1,5 @@
 import type * as Monaco from 'monaco-editor';
+import { completionsAt, type CompletionKind } from './completions';
 export const pinguerKeywords = ['as', 'break', 'const', 'continue', 'else', 'false', 'func', 'if', 'import', 'let', 'return', 'true', 'var', 'while'];
 // `int`, `float` and `void` are names of `i64`, `f64` and `()` (TYPE_SYSTEM.md §2).
 export const pinguerTypes = ['bool', 'char', 'f32', 'f64', 'float', 'i8', 'i16', 'i32', 'i64', 'int', 'string', 'u8', 'u16', 'u32', 'u64', 'void'];
@@ -34,13 +35,32 @@ export function registerPinguer(monaco: typeof Monaco): void {
   });
   monaco.editor.defineTheme('pinguer-light', { base: 'vs', inherit: true, rules: [{ token: 'keyword', foreground: '0878F9', fontStyle: 'bold' }, { token: 'type', foreground: '296987' }, { token: 'comment', foreground: '7C91A7' }, { token: 'string', foreground: '17633E' }, { token: 'number', foreground: 'AA5C11' }], colors: { 'editor.background': '#F8FAFC', 'editor.foreground': '#0B1428', 'editorLineNumber.foreground': '#9AAEC3' } });
   monaco.editor.defineTheme('pinguer-dark', { base: 'vs-dark', inherit: true, rules: [{ token: 'keyword', foreground: '66B7FF', fontStyle: 'bold' }, { token: 'type', foreground: '9ADBE6' }, { token: 'comment', foreground: '849DB4' }, { token: 'string', foreground: '98D9B3' }, { token: 'number', foreground: 'FFBB76' }], colors: { 'editor.background': '#0E1B30', 'editor.foreground': '#EEF6FF', 'editorLineNumber.foreground': '#64788E' } });
+  const kinds: Record<CompletionKind, Monaco.languages.CompletionItemKind> = {
+    keyword: monaco.languages.CompletionItemKind.Keyword,
+    type: monaco.languages.CompletionItemKind.TypeParameter,
+    function: monaco.languages.CompletionItemKind.Function,
+    variable: monaco.languages.CompletionItemKind.Variable,
+    module: monaco.languages.CompletionItemKind.Module,
+    snippet: monaco.languages.CompletionItemKind.Snippet
+  };
   monaco.languages.registerCompletionItemProvider('pinguer', {
+    // `io.` opens the members of the module as it is typed.
+    triggerCharacters: ['.'],
     provideCompletionItems(model, position) {
-      const range = model.getWordUntilPosition(position);
-      const replacement = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: range.startColumn, endColumn: range.endColumn };
-      const keywords = pinguerKeywords.map(label => ({ label, kind: monaco.languages.CompletionItemKind.Keyword, insertText: label, range: replacement, detail: 'v0.1 keyword · checked and compiled by the compiler' }));
-      const types = pinguerTypes.map(label => ({ label, kind: monaco.languages.CompletionItemKind.TypeParameter, insertText: label, range: replacement, detail: 'v0.1 type · checked and compiled by the compiler' }));
-      return { suggestions: [...keywords, ...types] };
+      const word = model.getWordUntilPosition(position);
+      const range = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: word.startColumn, endColumn: word.endColumn };
+      const suggestions = completionsAt(model.getValue(), model.getOffsetAt(position)).map(item => ({
+        label: item.label,
+        kind: kinds[item.kind],
+        insertText: item.insertText,
+        insertTextRules: item.snippet ? monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet : undefined,
+        detail: item.detail,
+        documentation: item.documentation ? { value: item.documentation } : undefined,
+        filterText: item.filterText,
+        sortText: item.sortText,
+        range
+      }));
+      return { suggestions };
     }
   });
   monaco.languages.registerHoverProvider('pinguer', {

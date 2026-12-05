@@ -91,6 +91,32 @@ test('playground uses real editor state, local persistence, terminal allowlist, 
   await expect(page.locator('.view-lines')).toContainText('Hello, Pinguer!');
 });
 
+test('the editor suggests completions while typing and Tab accepts them', async ({ page }) => {
+  await page.goto('/playground/');
+  await expect(page.locator('.monaco-editor')).toBeVisible({ timeout: 20_000 });
+  await page.locator('.monaco-editor').click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Delete');
+  await page.keyboard.type('import std.io\n\nfunc main() {\n');
+  await page.keyboard.type('io.pri');
+  const widget = page.locator('.suggest-widget');
+  await expect(widget).toBeVisible();
+  await expect(widget.locator('.monaco-list-row').first()).toContainText('println');
+  await page.keyboard.press('Tab');
+  await expect(widget).toBeHidden();
+  await expect(page.locator('.view-lines')).toContainText('io.println()');
+  // The cursor is left between the parentheses.
+  await page.keyboard.type('"hi"');
+  await expect(page.locator('.view-lines')).toContainText('io.println("hi")');
+  // A snippet of a statement, accepted with Enter.
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Delete');
+  await page.keyboard.type('mai');
+  await expect(widget.locator('.monaco-list-row').first()).toContainText('func main');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.view-lines')).toContainText('func main() {');
+});
+
 test('mobile playground switches panels and documentation stays reachable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/playground/');
